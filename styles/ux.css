@@ -218,7 +218,7 @@ body.is-practicing .tab-bar { display: none; }
 }
 .dash-hero h1 { color: #fff; font-size: 1.6rem; font-weight: 800; margin: 0 0 4px; }
 .dash-hero p { margin: 0 0 var(--space-lg); opacity: 0.92; }
-.dash-hero .btn-light { color: #1d4ed8; font-weight: 700; }
+.dash-hero .btn-light { color: var(--primary-text); font-weight: 700; }
 .dash-hero .btn-outline-light { font-weight: 600; }
 .dash-hero .ring { --ring-color: #fff; --ring-track: rgba(255, 255, 255, 0.28); }
 .dash-hero .ring-label { color: #fff; }
@@ -289,6 +289,37 @@ body.is-practicing .tab-bar { display: none; }
 
 .pos-chip { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: var(--fs-caption); font-weight: 600; background: var(--primary-soft); color: var(--primary-text); white-space: nowrap; }
 .speak-btn { width: 36px; height: 36px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; }
+.vocab-actions { display: inline-flex; align-items: center; gap: 2px; }
+.word-speak-btn {
+  --bs-btn-color: var(--primary-text);
+  --bs-btn-bg: transparent;
+  --bs-btn-hover-color: var(--primary-text);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--primary-text) 14%, transparent);
+  --bs-btn-active-color: var(--primary-text);
+  --bs-btn-active-bg: color-mix(in srgb, var(--primary-text) 20%, transparent);
+  background: var(--bs-btn-bg);
+  color: var(--bs-btn-color);
+}
+.word-speak-btn:hover,
+.word-speak-btn:focus-visible {
+  background: var(--bs-btn-hover-bg);
+  color: var(--bs-btn-hover-color);
+}
+.word-speak-btn:active,
+.word-speak-btn.is-speaking {
+  background: var(--bs-btn-active-bg);
+  color: var(--bs-btn-active-color);
+}
+.word-speak-btn.is-speaking {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-text) 35%, transparent);
+}
+.word-speak-btn.is-speaking svg {
+  animation: vocabSpeakPulse 0.9s ease-in-out infinite;
+}
+@keyframes vocabSpeakPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
 
 .vocab-cards { display: none; gap: var(--space-sm); }
 .vocab-card { padding: var(--space-md) var(--space-lg); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-soft); }
@@ -426,3 +457,340 @@ body.is-practicing .tab-bar { display: none; }
   #toastContainer { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 
+
+/* ---------- 11. Màu sắc giao diện nhẹ nhàng theo Rank ---------- */
+/*
+  Khi html[data-rank-theme="<rank>"] được bật, hệ thống đổi nhẹ bảng màu chủ đạo
+  (primary, primary-soft, gradient, ánh nền) theo đúng cấp bậc hiện tại của người dùng.
+  Khi người dùng tắt tính năng này, thuộc tính data-rank-theme bị gỡ bỏ và web
+  quay về 100% theme xanh dương mặc định ban đầu.
+*/
+
+/* 1. Iron (Xám bạc / Slate dịu mắt) */
+html[data-rank-theme="iron"] {
+  --primary: #475569;
+  --primary-2: #64748b;
+  --primary-soft: #f1f5f9;
+  --primary-text: #334155;
+  --bg: #f3f5f8;
+  --surface-soft: #f8fafc;
+  --gradient-primary: linear-gradient(135deg, #475569, #64748b);
+  --focus-ring: 0 0 0 3px rgba(71, 85, 105, 0.35);
+  --rank-glow-1: rgba(100, 116, 139, 0.14);
+  --rank-glow-2: rgba(148, 163, 184, 0.12);
+  --bs-primary: #475569;
+  --bs-primary-rgb: 71, 85, 105;
+  --bs-primary-bg-subtle: #f1f5f9;
+  --bs-primary-border-subtle: #cbd5e1;
+  --bs-link-color: #475569;
+  --bs-link-hover-color: #334155;
+}
+html[data-theme="dark"][data-rank-theme="iron"] {
+  --primary: #94a3b8;
+  --primary-2: #64748b;
+  --primary-soft: #1e293b;
+  --primary-text: #cbd5e1;
+  --bg: #0f141c;
+  --surface-soft: #171f2c;
+  --gradient-primary: linear-gradient(135deg, #475569, #334155);
+  --rank-glow-1: rgba(148, 163, 184, 0.10);
+  --rank-glow-2: rgba(100, 116, 139, 0.08);
+}
+
+/* 2. Titanium (Tím thạch anh nhẹ nhàng) */
+html[data-rank-theme="titanium"] {
+  --primary: #7c3aed;
+  --primary-2: #a855f7;
+  --primary-soft: #f3e8ff;
+  --primary-text: #6d28d9;
+  --bg: #f6f3fb;
+  --surface-soft: #faf8ff;
+  --gradient-primary: linear-gradient(135deg, #7c3aed, #a855f7);
+  --focus-ring: 0 0 0 3px rgba(124, 58, 237, 0.35);
+  --rank-glow-1: rgba(139, 92, 246, 0.14);
+  --rank-glow-2: rgba(192, 132, 252, 0.12);
+  --bs-primary: #7c3aed;
+  --bs-primary-rgb: 124, 58, 237;
+  --bs-primary-bg-subtle: #f3e8ff;
+  --bs-primary-border-subtle: #ddd6fe;
+  --bs-link-color: #7c3aed;
+  --bs-link-hover-color: #6d28d9;
+}
+html[data-theme="dark"][data-rank-theme="titanium"] {
+  --primary: #a78bfa;
+  --primary-2: #c084fc;
+  --primary-soft: #2e1065;
+  --primary-text: #ddd6fe;
+  --bg: #130f24;
+  --surface-soft: #1b1530;
+  --gradient-primary: linear-gradient(135deg, #6d28d9, #9333ea);
+  --rank-glow-1: rgba(167, 139, 250, 0.12);
+  --rank-glow-2: rgba(192, 132, 252, 0.08);
+}
+
+/* 3. Tantalum (Xanh ngọc lục bảo tươi mát) */
+html[data-rank-theme="tantalum"] {
+  --primary: #059669;
+  --primary-2: #10b981;
+  --primary-soft: #ecfdf5;
+  --primary-text: #047857;
+  --bg: #f1f9f5;
+  --surface-soft: #f7fcfa;
+  --gradient-primary: linear-gradient(135deg, #059669, #0d9488);
+  --focus-ring: 0 0 0 3px rgba(5, 150, 105, 0.35);
+  --rank-glow-1: rgba(16, 185, 129, 0.14);
+  --rank-glow-2: rgba(45, 212, 191, 0.12);
+  --bs-primary: #059669;
+  --bs-primary-rgb: 5, 150, 105;
+  --bs-primary-bg-subtle: #ecfdf5;
+  --bs-primary-border-subtle: #a7f3d0;
+  --bs-link-color: #059669;
+  --bs-link-hover-color: #047857;
+}
+html[data-theme="dark"][data-rank-theme="tantalum"] {
+  --primary: #34d399;
+  --primary-2: #10b981;
+  --primary-soft: #064e3b;
+  --primary-text: #6ee7b7;
+  --bg: #0c1917;
+  --surface-soft: #132521;
+  --gradient-primary: linear-gradient(135deg, #047857, #0f766e);
+  --rank-glow-1: rgba(52, 211, 153, 0.11);
+  --rank-glow-2: rgba(16, 185, 129, 0.08);
+}
+
+/* 4. Osmium (Xanh lam ngọc biển sâu) */
+html[data-rank-theme="osmium"] {
+  --primary: #0284c7;
+  --primary-2: #06b6d4;
+  --primary-soft: #e0f2fe;
+  --primary-text: #0369a1;
+  --bg: #f0f8fc;
+  --surface-soft: #f7fcff;
+  --gradient-primary: linear-gradient(135deg, #0284c7, #0891b2);
+  --focus-ring: 0 0 0 3px rgba(2, 132, 199, 0.35);
+  --rank-glow-1: rgba(2, 132, 199, 0.14);
+  --rank-glow-2: rgba(6, 182, 212, 0.12);
+  --bs-primary: #0284c7;
+  --bs-primary-rgb: 2, 132, 199;
+  --bs-primary-bg-subtle: #e0f2fe;
+  --bs-primary-border-subtle: #bae6fd;
+  --bs-link-color: #0284c7;
+  --bs-link-hover-color: #0369a1;
+}
+html[data-theme="dark"][data-rank-theme="osmium"] {
+  --primary: #38bdf8;
+  --primary-2: #22d3ee;
+  --primary-soft: #0c4a6e;
+  --primary-text: #7dd3fc;
+  --bg: #0b1724;
+  --surface-soft: #122233;
+  --gradient-primary: linear-gradient(135deg, #0369a1, #0e7490);
+  --rank-glow-1: rgba(56, 189, 248, 0.12);
+  --rank-glow-2: rgba(34, 211, 238, 0.08);
+}
+
+/* 5. Vanadium (Vàng hổ phách ấm áp) */
+html[data-rank-theme="vanadium"] {
+  --primary: #d97706;
+  --primary-2: #f59e0b;
+  --primary-soft: #fef3c7;
+  --primary-text: #b45309;
+  --bg: #fbf8f1;
+  --surface-soft: #fffdf7;
+  --gradient-primary: linear-gradient(135deg, #d97706, #ea580c);
+  --focus-ring: 0 0 0 3px rgba(217, 119, 6, 0.35);
+  --rank-glow-1: rgba(245, 158, 11, 0.14);
+  --rank-glow-2: rgba(251, 191, 36, 0.12);
+  --bs-primary: #d97706;
+  --bs-primary-rgb: 217, 119, 6;
+  --bs-primary-bg-subtle: #fef3c7;
+  --bs-primary-border-subtle: #fde68a;
+  --bs-link-color: #d97706;
+  --bs-link-hover-color: #b45309;
+}
+html[data-theme="dark"][data-rank-theme="vanadium"] {
+  --primary: #fbbf24;
+  --primary-2: #f59e0b;
+  --primary-soft: #451a03;
+  --primary-text: #fde68a;
+  --bg: #18130a;
+  --surface-soft: #231c10;
+  --gradient-primary: linear-gradient(135deg, #b45309, #c2410c);
+  --rank-glow-1: rgba(251, 191, 36, 0.11);
+  --rank-glow-2: rgba(245, 158, 11, 0.08);
+}
+
+/* 6. Tungsten (Cam hoàng hôn nhiệt huyết) */
+html[data-rank-theme="tungsten"] {
+  --primary: #ea580c;
+  --primary-2: #f97316;
+  --primary-soft: #ffedd5;
+  --primary-text: #c2410c;
+  --bg: #fbf5f0;
+  --surface-soft: #fffaf5;
+  --gradient-primary: linear-gradient(135deg, #ea580c, #e11d48);
+  --focus-ring: 0 0 0 3px rgba(234, 88, 12, 0.35);
+  --rank-glow-1: rgba(249, 115, 22, 0.14);
+  --rank-glow-2: rgba(244, 63, 94, 0.11);
+  --bs-primary: #ea580c;
+  --bs-primary-rgb: 234, 88, 12;
+  --bs-primary-bg-subtle: #ffedd5;
+  --bs-primary-border-subtle: #fed7aa;
+  --bs-link-color: #ea580c;
+  --bs-link-hover-color: #c2410c;
+}
+html[data-theme="dark"][data-rank-theme="tungsten"] {
+  --primary: #fb923c;
+  --primary-2: #f97316;
+  --primary-soft: #431407;
+  --primary-text: #fdba74;
+  --bg: #19110d;
+  --surface-soft: #251913;
+  --gradient-primary: linear-gradient(135deg, #c2410c, #be123c);
+  --rank-glow-1: rgba(251, 146, 60, 0.11);
+  --rank-glow-2: rgba(244, 63, 94, 0.08);
+}
+
+/* 7. Chromium (Đỏ hồng ngọc tối thượng) */
+html[data-rank-theme="chromium"] {
+  --primary: #e11d48;
+  --primary-2: #f43f5e;
+  --primary-soft: #ffe4e6;
+  --primary-text: #be123c;
+  --bg: #fbf2f4;
+  --surface-soft: #fff7f8;
+  --gradient-primary: linear-gradient(135deg, #e11d48, #9333ea);
+  --focus-ring: 0 0 0 3px rgba(225, 29, 72, 0.35);
+  --rank-glow-1: rgba(225, 29, 72, 0.14);
+  --rank-glow-2: rgba(147, 51, 234, 0.11);
+  --bs-primary: #e11d48;
+  --bs-primary-rgb: 225, 29, 72;
+  --bs-primary-bg-subtle: #ffe4e6;
+  --bs-primary-border-subtle: #fecdd3;
+  --bs-link-color: #e11d48;
+  --bs-link-hover-color: #be123c;
+}
+html[data-theme="dark"][data-rank-theme="chromium"] {
+  --primary: #fb7185;
+  --primary-2: #f43f5e;
+  --primary-soft: #4c0519;
+  --primary-text: #fda4af;
+  --bg: #190e14;
+  --surface-soft: #26141e;
+  --gradient-primary: linear-gradient(135deg, #be123c, #7e22ce);
+  --rank-glow-1: rgba(251, 113, 133, 0.12);
+  --rank-glow-2: rgba(168, 85, 247, 0.09);
+}
+
+/* Áp dụng nền và các thành phần đồng bộ theo Rank khi được bật */
+html[data-rank-theme] body {
+  background:
+    radial-gradient(circle at 0% 0%, var(--rank-glow-1), transparent 36%),
+    radial-gradient(circle at 100% 100%, var(--rank-glow-2), transparent 40%),
+    linear-gradient(180deg, var(--surface-soft), var(--bg)) !important;
+  transition: background 0.4s ease, color 0.25s ease;
+}
+
+html[data-rank-theme] .sidebar {
+  border-right-color: color-mix(in srgb, var(--primary) 16%, var(--line-soft)) !important;
+}
+html[data-rank-theme] .navbar {
+  border-bottom-color: color-mix(in srgb, var(--primary) 16%, var(--line-soft)) !important;
+}
+html[data-rank-theme] .stat-count,
+html[data-rank-theme] .text-gradient {
+  background: var(--gradient-primary) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+}
+html[data-rank-theme] .btn-outline-primary {
+  --bs-btn-color: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-bg: var(--primary);
+  --bs-btn-hover-border-color: var(--primary);
+  --bs-btn-active-bg: var(--primary);
+  --bs-btn-active-border-color: var(--primary);
+}
+html[data-rank-theme] .match-tile.selected,
+html[data-rank-theme] .match-tile.selected:hover {
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 34%, transparent),
+              0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+html[data-rank-theme] .match-tile:hover:not(.selected):not(.matched):not(.match-correct):not([disabled]) {
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+/* Huy hiệu Rank + Popover bật/tắt màu theo Rank trên Navbar */
+.rank-nav-wrap { position: relative; }
+.rank-nav-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: 700 0.85rem/1.2 var(--font-family);
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+.rank-nav-badge:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary);
+}
+.rank-nav-badge .rank-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 6px var(--primary);
+}
+.rank-nav-badge.theme-off .rank-dot {
+  opacity: 0.35;
+  box-shadow: none;
+}
+@media (max-width: 600px) {
+  .rank-nav-badge .rank-nav-name { display: none; }
+  .rank-nav-badge { padding: 6px 10px; }
+}
+
+.rank-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 300px;
+  padding: var(--space-lg);
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-3);
+  z-index: var(--z-dropdown);
+}
+.rank-pop[hidden] { display: none; }
+.rank-palette-dots {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-soft);
+  margin: var(--space-sm) 0 var(--space-md);
+}
+.rank-palette-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  display: inline-grid;
+  place-items: center;
+  transition: transform var(--transition-fast);
+}
+.rank-palette-dot.is-current {
+  transform: scale(1.2);
+  border-color: var(--text);
+}

@@ -146,6 +146,16 @@ export async function updateUserTotalPoints(userId) {
     totalPoints: totalPoints
   }, { merge: true });
 
+  const currentRank = getRank(totalPoints);
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem("app-rank-name", currentRank.name.toLowerCase());
+    } catch (_) {}
+    if (window.updateRankTheme) {
+      window.updateRankTheme(currentRank, totalPoints);
+    }
+  }
+
   return totalPoints;
 }
 

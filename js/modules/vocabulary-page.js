@@ -5,7 +5,7 @@ import {
   addDoc, updateDoc, serverTimestamp, where, limit, getDocs
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { showAlert, showConfirm, showToast } from '../core/ui-utils.js';
-import { normalizeSearch, lookupWordDetails } from '../core/data-utils.js';
+import { normalizeSearch, lookupWordDetails, escapeHtml } from '../core/data-utils.js';
 
 const PART_OF_SPEECH = {
   noun: 'Danh từ',
@@ -26,9 +26,113 @@ let vocabularyData = [];
 let sessionsData = [];
 let editingWordId = null;
 let wordModalInstance = null;
+let activeUtterance = null;
+let activeSpeakBtn = null;
+let speakRequestId = 0;
+let speakFallbackTimer = null;
 
 function getEnglish(word = null) {
   return word?.english || word?.englishWord || '';
+}
+
+function clearSpeakingState() {
+  if (speakFallbackTimer) {
+    clearTimeout(speakFallbackTimer);
+    speakFallbackTimer = null;
+  }
+  if (activeSpeakBtn) {
+    activeSpeakBtn.classList.remove('is-speaking');
+    activeSpeakBtn.setAttribute('aria-pressed', 'false');
+    activeSpeakBtn = null;
+  }
+  activeUtterance = null;
+}
+
+function stopSpeaking() {
+  speakRequestId += 1;
+  clearSpeakingState();
+  if ('speechSynthesis' in window) {
+    try {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (_) {}
+  }
+}
+
+function getPreferredEnglishVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return null;
+
+  const enUSVoices = voices.filter((v) => /^en[-_]US$/i.test(v.lang));
+  const enVoices = voices.filter((v) => /^en\b/i.test(v.lang));
+  const pool = enUSVoices.length ? enUSVoices : enVoices;
+  if (!pool.length) return null;
+
+  return (
+    pool.find((v) => /google us english|natural|aria|jenny|samantha/i.test(v.name)) ||
+    pool.find((v) => /en[-_]US/i.test(v.lang)) ||
+    pool[0]
+  );
+}
+
+function speakWord(rawText, btn = null) {
+  const text = String(rawText || '').trim();
+  if (!text) return;
+
+  if (!('speechSynthesis' in window)) {
+    showToast('Trình duyệt của bạn không hỗ trợ phát âm tự động.', 'warning');
+    return;
+  }
+
+  stopSpeaking();
+  const requestId = speakRequestId;
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voice = getPreferredEnglishVoice();
+  if (voice) {
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+  } else {
+    utterance.lang = 'en-US';
+  }
+  utterance.rate = 0.9;
+
+  activeUtterance = utterance;
+  if (btn) {
+    activeSpeakBtn = btn;
+    btn.classList.add('is-speaking');
+    btn.setAttribute('aria-pressed', 'true');
+  }
+
+  const finish = () => {
+    if (requestId !== speakRequestId) return;
+    clearSpeakingState();
+  };
+
+  utterance.onend = finish;
+  utterance.onerror = (event) => {
+    if (requestId !== speakRequestId) return;
+    clearSpeakingState();
+    if (event?.error && event.error !== 'canceled' && event.error !== 'interrupted') {
+      showToast('Không thể phát âm từ này lúc này.', 'warning');
+    }
+  };
+
+  const fallbackMs = Math.min(12000, Math.max(4000, text.length * 250));
+  speakFallbackTimer = setTimeout(finish, fallbackMs);
+
+  try {
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
+    window.speechSynthesis.speak(utterance);
+  } catch (err) {
+    console.error('Speech synthesis error:', err);
+    finish();
+    showToast('Không thể phát âm từ này lúc này.', 'warning');
+  }
 }
 
 export async function render() {
@@ -148,6 +252,10 @@ export async function mount() {
   if (window.vocabSearchQuery) {
     document.getElementById('wordSearchInput').value = window.vocabSearchQuery;
     window.vocabSearchQuery = null;
+  }
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
   }
 
   loadSessions();
@@ -435,18 +543,22 @@ function renderTable(data) {
       </thead>
       <tbody>
         ${data.map(word => {
+          const english = getEnglish(word);
           const acc = word.stats?.accuracy || 0;
           const accBadge = acc >= 80 ? 'success' : acc >= 60 ? 'warning' : 'danger';
           return `
             <tr>
-              <td class="fw-semibold">${getEnglish(word)}</td>
-              <td class="text-muted small">${word.phonetic || '-'}</td>
-              <td><span class="badge bg-primary-subtle text-primary-emphasis">${PART_OF_SPEECH[word.partOfSpeech] || word.partOfSpeech || '-'}</span></td>
-              <td>${word.meaning}</td>
+              <td class="fw-semibold">${escapeHtml(english)}</td>
+              <td class="text-muted small">${escapeHtml(word.phonetic || '-')}</td>
+              <td><span class="badge bg-primary-subtle text-primary-emphasis">${escapeHtml(PART_OF_SPEECH[word.partOfSpeech] || word.partOfSpeech || '-')}</span></td>
+              <td>${escapeHtml(word.meaning || '')}</td>
               <td><span class="badge bg-${accBadge}-subtle text-${accBadge}-emphasis">${acc}%</span></td>
-              <td>
-                <button class="btn btn-sm btn-outline-secondary border-0 word-edit-btn" data-id="${word.id}" title="Sửa"><i data-lucide="pencil" width="16" height="16"></i></button>
-                <button class="btn btn-sm btn-outline-danger border-0 word-delete-btn" data-id="${word.id}" title="Xóa"><i data-lucide="trash-2" width="16" height="16"></i></button>
+              <td class="text-nowrap">
+                <div class="vocab-actions">
+                  <button type="button" class="btn btn-sm border-0 word-speak-btn" data-id="${word.id}" title="Nghe phát âm" aria-label="Nghe phát âm ${escapeHtml(english)}" aria-pressed="false"><i data-lucide="volume-2" width="16" height="16"></i></button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary border-0 word-edit-btn" data-id="${word.id}" title="Sửa" aria-label="Sửa ${escapeHtml(english)}"><i data-lucide="pencil" width="16" height="16"></i></button>
+                  <button type="button" class="btn btn-sm btn-outline-danger border-0 word-delete-btn" data-id="${word.id}" title="Xóa" aria-label="Xóa ${escapeHtml(english)}"><i data-lucide="trash-2" width="16" height="16"></i></button>
+                </div>
               </td>
             </tr>
           `;
@@ -456,6 +568,13 @@ function renderTable(data) {
   `;
 
   if (window.lucide) lucide.createIcons({ root: container });
+
+  container.querySelectorAll('.word-speak-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const word = vocabularyData.find(w => w.id === btn.dataset.id);
+      if (word) speakWord(getEnglish(word), btn);
+    });
+  });
 
   container.querySelectorAll('.word-edit-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -471,6 +590,7 @@ function renderTable(data) {
 
 // Giải phóng bộ nhớ khi rời trang (unmount)
 export function unmount() {
+  stopSpeaking();
   unsubscribers.forEach(u => u?.());
   unsubscribers = [];
   vocabularyData = [];

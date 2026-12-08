@@ -88,6 +88,7 @@ function loadPersonalRank() {
     const rankPeriodStartAt = userData.rankPeriodStartAt;
 
     const rank = getRank(totalPoints);
+    window.updateRankTheme?.(rank, totalPoints);
     const nextRankIndex = RANKS.findIndex(r => r.name === rank.name) + 1;
     const nextRank = nextRankIndex < RANKS.length ? RANKS[nextRankIndex] : null;
 
@@ -195,6 +196,16 @@ function loadPersonalRank() {
           <div class="match-timer-fill" style="width: ${progressPercent}%; background: linear-gradient(90deg, ${rank.color}, ${nextRank ? nextRank.color : rank.color});"></div>
         </div>
         <div class="text-center text-muted small fw-semibold mt-1">${progressText}</div>
+
+        <div class="d-flex align-items-center justify-content-between gap-2 mt-3 pt-3 border-top">
+          <div class="small">
+            <div class="fw-bold">Đổi màu web theo Rank</div>
+            <div class="text-muted" style="font-size: 0.78rem;">Tắt để quay về tông màu xanh mặc định ban đầu</div>
+          </div>
+          <div class="form-check form-switch m-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="leaderboardRankThemeSwitch" aria-label="Đổi màu web theo Rank" style="width: 2.6em; height: 1.35em; cursor: pointer;" ${(window.getRankThemePreference?.() ?? 'on') === 'on' ? 'checked' : ''} />
+          </div>
+        </div>
       </div>
     `;
 
@@ -264,6 +275,11 @@ function loadPersonalRank() {
         `;
       }).join('');
     }
+
+    const rankThemeSwitch = document.getElementById('leaderboardRankThemeSwitch');
+    rankThemeSwitch?.addEventListener('change', () => {
+      window.setRankThemePreference?.(rankThemeSwitch.checked ? 'on' : 'off', { notify: true });
+    });
 
     if (window.lucide) lucide.createIcons({ root: document.getElementById('pageContent') });
   });

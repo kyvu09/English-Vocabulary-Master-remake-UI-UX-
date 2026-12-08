@@ -5,7 +5,9 @@ import {
   ensureUserProfile,
   LOGIN_PAGE,
   updateUserTotalPoints,
-  getDayKey
+  getDayKey,
+  RANKS,
+  getRank
 } from "./firebase-config.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
@@ -14,15 +16,15 @@ import {
   signOut,
   updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { router, initRouter } from "./js/core/router.js?v=20261112d";
-import * as dashboardPage from "./js/modules/dashboard-page.js?v=20261112d";
-import * as vocabularyPage from "./js/modules/vocabulary-page.js?v=20261112d";
-import * as sessionsPage from "./js/modules/sessions-page.js?v=20261112d";
-import * as practicePage from "./js/modules/practice-page.js?v=20261112d";
-import * as resultsPage from "./js/modules/results-page.js?v=20261112d";
-import * as leaderboardPage from "./js/modules/leaderboard-page.js?v=20261112d";
+import { router, initRouter } from "./js/core/router.js?v=20261113a";
+import * as dashboardPage from "./js/modules/dashboard-page.js?v=20261113a";
+import * as vocabularyPage from "./js/modules/vocabulary-page.js?v=20261208a";
+import * as sessionsPage from "./js/modules/sessions-page.js?v=20261113a";
+import * as practicePage from "./js/modules/practice-page.js?v=20261113a";
+import * as resultsPage from "./js/modules/results-page.js?v=20261113a";
+import * as leaderboardPage from "./js/modules/leaderboard-page.js?v=20261113a";
 
-import { showAlert, showToast } from "./js/core/ui-utils.js?v=20261112d";
+import { showAlert, showToast } from "./js/core/ui-utils.js?v=20261113a";
 
 const refs = {
   userProfile: document.getElementById("userProfile"),
@@ -51,6 +53,11 @@ const refs = {
   tabProfileBtn: document.getElementById("tabProfileBtn"),
   themeToggleBtn: document.getElementById("themeToggleBtn"),
   themeSeg: document.getElementById("themeSeg"),
+  rankThemeSeg: document.getElementById("rankThemeSeg"),
+  rankNavWrap: document.getElementById("rankNavWrap"),
+  rankNavBadge: document.getElementById("rankNavBadge"),
+  rankPop: document.getElementById("rankPop"),
+  rankNavSeg: document.getElementById("rankNavSeg"),
   goalSeg: document.getElementById("goalSeg"),
   streakBadge: document.getElementById("streakBadge"),
   streakPop: document.getElementById("streakPop"),
@@ -371,6 +378,15 @@ function bindGlobalEvents() {
     if (getThemePreference() === "system") applyTheme("system");
   });
 
+  // Màu giao diện theo Rank (bật/tắt)
+  const onRankPrefClick = (event) => {
+    const btn = event.target.closest("[data-rank-theme-pref]");
+    if (!btn) return;
+    setRankThemePreference(btn.dataset.rankThemePref, { notify: true });
+  };
+  refs.rankThemeSeg?.addEventListener("click", onRankPrefClick);
+  refs.rankNavSeg?.addEventListener("click", onRankPrefClick);
+
   // Mục tiêu mỗi ngày
   refs.goalSeg?.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-goal]");
@@ -379,6 +395,7 @@ function bindGlobalEvents() {
   });
 
   bindStreakPopover();
+  bindRankPopover();
 }
 
 // ─── Mục tiêu ngày ─────────────────────────────────────────────────────────────
@@ -525,8 +542,153 @@ function updateThemeUI(pref, theme) {
 
 function initTheme() {
   applyTheme(getThemePreference());
+  applyRankTheme();
   syncGoalSeg();
 }
+
+// ─── Màu sắc nhẹ nhàng theo Rank (cho phép bật/tắt về mặc định) ───────────────
+let currentRankState = {
+  rank: getRank(0),
+  points: 0
+};
+
+export function getRankThemePreference() {
+  const saved = localStorage.getItem("app-rank-theme");
+  return saved === "off" ? "off" : "on";
+}
+
+export function setRankThemePreference(pref, { notify = false } = {}) {
+  const normalized = pref === "off" ? "off" : "on";
+  localStorage.setItem("app-rank-theme", normalized);
+  applyRankTheme();
+  window.dispatchEvent(new CustomEvent("rank-theme-changed", {
+    detail: { enabled: normalized === "on", rank: currentRankState.rank }
+  }));
+  if (notify) {
+    showToast(
+      normalized === "on"
+        ? `Đã bật màu giao diện theo Rank (${currentRankState.rank.name})`
+        : "Đã tắt màu theo Rank — quay về theme mặc định",
+      "info",
+      { delay: 2000 }
+    );
+  }
+}
+
+function applyRankTheme() {
+  const pref = getRankThemePreference();
+  const html = document.documentElement;
+  const savedRankSlug = (currentRankState.rank?.name || localStorage.getItem("app-rank-name") || "iron").toLowerCase();
+
+  if (pref === "on" && savedRankSlug) {
+    html.setAttribute("data-rank-theme", savedRankSlug);
+  } else {
+    html.removeAttribute("data-rank-theme");
+  }
+
+  updateRankThemeUI();
+}
+
+function updateRankThemeUI() {
+  const pref = getRankThemePreference();
+  const isOn = pref === "on";
+  const rank = currentRankState.rank || getRank(0);
+  const points = currentRankState.points || 0;
+
+  // Đồng bộ các nút segmented trong modal Cài đặt, Popover Navbar và công tắc ở Bảng xếp hạng
+  document.querySelectorAll("[data-rank-theme-pref]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.rankThemePref === pref));
+  });
+  const lbSwitch = document.getElementById("leaderboardRankThemeSwitch");
+  if (lbSwitch) lbSwitch.checked = isOn;
+
+  // Cập nhật huy hiệu Rank trên Navbar
+  const badge = refs.rankNavBadge;
+  const nameEl = document.getElementById("rankNavName");
+  const iconEl = document.getElementById("rankNavIcon");
+  const dotEl = document.getElementById("rankNavDot");
+  if (badge) {
+    badge.classList.toggle("theme-off", !isOn);
+    badge.style.borderColor = isOn ? `${rank.color}55` : "";
+    badge.style.background = isOn ? `${rank.color}12` : "";
+  }
+  if (nameEl) {
+    nameEl.textContent = rank.name;
+    nameEl.style.color = isOn ? rank.color : "";
+  }
+  if (dotEl) {
+    dotEl.style.background = rank.color;
+    dotEl.style.boxShadow = isOn ? `0 0 6px ${rank.color}` : "none";
+  }
+  if (iconEl) {
+    iconEl.style.color = rank.color;
+    iconEl.innerHTML = `<i data-lucide="${rank.icon}" width="16" height="16"></i>`;
+    if (window.lucide) lucide.createIcons({ root: iconEl });
+  }
+
+  // Cập nhật nội dung Popover Rank
+  const popTitle = document.getElementById("rankPopTitle");
+  const popPoints = document.getElementById("rankPopPoints");
+  const dotsWrap = document.getElementById("rankPaletteDots");
+  if (popTitle) {
+    popTitle.textContent = `Rank ${rank.name}`;
+    popTitle.style.color = rank.color;
+  }
+  if (popPoints) {
+    popPoints.textContent = `${points} điểm`;
+  }
+  if (dotsWrap) {
+    dotsWrap.innerHTML = RANKS.map((r) => {
+      const active = r.name === rank.name;
+      return `<span class="rank-palette-dot ${active ? "is-current" : ""}" style="background:${r.color}" title="${r.name} (${r.min}đ+)"></span>`;
+    }).join("");
+  }
+}
+
+function bindRankPopover() {
+  const { rankNavWrap, rankNavBadge, rankPop } = refs;
+  if (!rankNavBadge || !rankPop) return;
+
+  const close = () => {
+    rankPop.hidden = true;
+    rankNavBadge.setAttribute("aria-expanded", "false");
+  };
+  const toggle = () => {
+    const willOpen = rankPop.hidden;
+    if (willOpen) updateRankThemeUI();
+    rankPop.hidden = !willOpen;
+    rankNavBadge.setAttribute("aria-expanded", String(willOpen));
+  };
+
+  rankNavBadge.addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggle();
+  });
+  document.addEventListener("click", (event) => {
+    if (rankNavWrap && !rankNavWrap.contains(event.target)) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !rankPop.hidden) {
+      close();
+      rankNavBadge.focus();
+    }
+  });
+  document.getElementById("rankGoLeaderboardBtn")?.addEventListener("click", () => {
+    close();
+    router.navigateTo("leaderboard");
+  });
+}
+
+window.updateRankTheme = function(rank, totalPoints = 0) {
+  if (!rank) return;
+  currentRankState = { rank, points: totalPoints };
+  try {
+    localStorage.setItem("app-rank-name", rank.name.toLowerCase());
+  } catch (_) {}
+  applyRankTheme();
+};
+window.getRankThemePreference = getRankThemePreference;
+window.setRankThemePreference = setRankThemePreference;
 
 function startRouterOnce() {
   if (routerStarted) return;
@@ -613,6 +775,8 @@ function init() {
           dailyActivity: data.dailyActivity || {},
           totalPoints: data.totalPoints || 0
         };
+        const userPoints = data.totalPoints || 0;
+        window.updateRankTheme?.(getRank(userPoints), userPoints);
         const streakCount = data.streakCount || 0;
         const lastStreakDate = data.lastStreakDate || "";
         const todayStr = new Date().toLocaleDateString('sv-SE');
