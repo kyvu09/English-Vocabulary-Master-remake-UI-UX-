@@ -98,9 +98,10 @@ textarea {
 }
 
 .sidebar-logo img {
-  width: 30%;
-  height: 50%;
-  border-radius: var(--radius-sm);
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 10px;
 }
 
 .sidebar-close-btn {
@@ -350,16 +351,6 @@ textarea {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
-.navbar-search::before {
-  content: '🔍';
-  position: absolute;
-  left: var(--space-lg);
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 1rem;
-  opacity: 0.6;
-}
-
 .navbar-icon-btn {
   display: flex;
   align-items: center;
@@ -417,7 +408,7 @@ textarea {
 }
 
 .page-header {
-  margin-bottom: var(--space-5xl);
+  margin-bottom: var(--space-2xl);
 }
 
 .page-title {

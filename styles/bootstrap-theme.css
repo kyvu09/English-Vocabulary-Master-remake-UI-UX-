@@ -587,9 +587,9 @@
   transform: translateX(20px);
 }
 
-/* Smooth transitions for all interactive elements */
-.btn, .card, .nav-link, .form-control, a {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+/* Smooth transitions for interactive elements (scoped properties to avoid layout jank) */
+.btn, .nav-link, .form-control, a {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
 }
 
 /* Custom scrollbar (matching existing) */

@@ -284,11 +284,10 @@ textarea {
 }
 
 .btn-primary {
-  
-   padding: 15px 5%;
+  padding: 10px 18px;
   background: linear-gradient(135deg, var(--primary), var(--primary-2));
   color: #fff;
-  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.18);
 }
 
 .btn-primary:hover {

@@ -17,12 +17,12 @@ import {
   updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { router, initRouter } from "./js/core/router.js?v=20261113a";
-import * as dashboardPage from "./js/modules/dashboard-page.js?v=20261113a";
-import * as vocabularyPage from "./js/modules/vocabulary-page.js?v=20261208a";
-import * as sessionsPage from "./js/modules/sessions-page.js?v=20261113a";
-import * as practicePage from "./js/modules/practice-page.js?v=20261113a";
-import * as resultsPage from "./js/modules/results-page.js?v=20261113a";
-import * as leaderboardPage from "./js/modules/leaderboard-page.js?v=20261113a";
+import * as dashboardPage from "./js/modules/dashboard-page.js?v=20261221a";
+import * as vocabularyPage from "./js/modules/vocabulary-page.js?v=20261221a";
+import * as sessionsPage from "./js/modules/sessions-page.js?v=20261221a";
+import * as practicePage from "./js/modules/practice-page.js?v=20261221a";
+import * as resultsPage from "./js/modules/results-page.js?v=20261221a";
+import * as leaderboardPage from "./js/modules/leaderboard-page.js?v=20261221a";
 
 import { showAlert, showToast } from "./js/core/ui-utils.js?v=20261113a";
 

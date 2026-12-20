@@ -28,13 +28,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/variables.css?v=20261113a">
+  <link rel="stylesheet" href="styles/variables.css?v=20261221a">
   <link rel="stylesheet" href="styles/animations.css?v=20261113a">
-  <link rel="stylesheet" href="styles/layout.css?v=20261113a">
-  <link rel="stylesheet" href="styles/components.css?v=20261113a">
-  <link rel="stylesheet" href="styles/bootstrap-theme.css?v=20261113a">
-  <link rel="stylesheet" href="style.css?v=20261113a">
-  <link rel="stylesheet" href="styles/ux.css?v=20261208a">
+  <link rel="stylesheet" href="styles/layout.css?v=20261221a">
+  <link rel="stylesheet" href="styles/components.css?v=20261221a">
+  <link rel="stylesheet" href="styles/bootstrap-theme.css?v=20261221a">
+  <link rel="stylesheet" href="style.css?v=20261221a">
+  <link rel="stylesheet" href="styles/ux.css?v=20261221a">
 </head>
 <body>
   <a class="skip-link" href="#pageContent">Bỏ qua tới nội dung chính</a>
@@ -53,6 +53,7 @@
       </div>
 
       <div class="sidebar-nav">
+        <div class="nav-group-label">Học tập</div>
         <button class="nav-item active" type="button" data-page="dashboard" aria-current="page">
           <span class="nav-icon"><i data-lucide="home"></i></span>
           <span>Trang chủ</span>
@@ -62,13 +63,15 @@
           <span>Từ vựng</span>
         </button>
         <button class="nav-item" type="button" data-page="sessions">
-          <span class="nav-icon"><i data-lucide="target"></i></span>
+          <span class="nav-icon"><i data-lucide="layers"></i></span>
           <span>Buổi học</span>
         </button>
         <button class="nav-item" type="button" data-page="practice">
-          <span class="nav-icon"><i data-lucide="pen-tool"></i></span>
+          <span class="nav-icon"><i data-lucide="gamepad-2"></i></span>
           <span>Luyện tập</span>
         </button>
+
+        <div class="nav-group-label mt-3">Thành tích</div>
         <button class="nav-item" type="button" data-page="results">
           <span class="nav-icon"><i data-lucide="bar-chart-2"></i></span>
           <span>Kết quả</span>
@@ -284,6 +287,6 @@
       if (window.lucide) lucide.createIcons();
     });
   </script>
-  <script type="module" src="app.js?v=20261208a"></script>
+  <script type="module" src="app.js?v=20261221a"></script>
 </body>
 </html>

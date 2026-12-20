@@ -68,19 +68,19 @@ export async function render() {
 
       <section class="quick-actions" aria-label="Thao tác nhanh">
         <button type="button" class="quick-action" data-go="vocabulary" data-action="add-word">
-          <span class="qa-icon"><i data-lucide="plus"></i></span>
+          <span class="qa-icon tint-blue"><i data-lucide="plus"></i></span>
           <span>Thêm từ mới<small>Tra nghĩa tự động</small></span>
         </button>
         <button type="button" class="quick-action" data-go="sessions" data-action="new-session">
-          <span class="qa-icon"><i data-lucide="target"></i></span>
+          <span class="qa-icon tint-purple"><i data-lucide="layers"></i></span>
           <span>Tạo buổi học<small>Gom từ theo chủ đề</small></span>
         </button>
         <button type="button" class="quick-action" data-go="practice">
-          <span class="qa-icon"><i data-lucide="pen-tool"></i></span>
-          <span>Luyện tập<small>4 chế độ khác nhau</small></span>
+          <span class="qa-icon tint-green"><i data-lucide="gamepad-2"></i></span>
+          <span>Luyện tập<small>5 chế độ khác nhau</small></span>
         </button>
         <button type="button" class="quick-action" data-go="leaderboard">
-          <span class="qa-icon"><i data-lucide="award"></i></span>
+          <span class="qa-icon tint-amber"><i data-lucide="award"></i></span>
           <span>Xếp hạng<small>Xem cấp bậc của bạn</small></span>
         </button>
       </section>
@@ -342,10 +342,10 @@ function renderStats() {
 
   el.innerHTML = `
     <div class="stat-tiles">
-      <div class="stat-tile"><div class="num">${total}</div><div class="lbl">Tổng từ vựng</div></div>
-      <div class="stat-tile"><div class="num">${mastered}</div><div class="lbl">Đã thuộc (${pct}%)</div></div>
-      <div class="stat-tile"><div class="num">${state.sessionsCount}</div><div class="lbl">Buổi học</div></div>
-      <div class="stat-tile"><div class="num">${state.quizzesCount}</div><div class="lbl">Bài đã làm</div></div>
+      <div class="stat-tile tint-blue"><div class="num text-primary">${total}</div><div class="lbl">Tổng từ vựng</div></div>
+      <div class="stat-tile tint-green"><div class="num text-success">${mastered}</div><div class="lbl">Đã thuộc (${pct}%)</div></div>
+      <div class="stat-tile tint-purple"><div class="num" style="color:var(--mode-listening);">${state.sessionsCount}</div><div class="lbl">Buổi học</div></div>
+      <div class="stat-tile tint-amber"><div class="num text-warning">${state.quizzesCount}</div><div class="lbl">Bài đã làm</div></div>
     </div>
     <div class="mt-3">
       <div class="d-flex justify-content-between small text-muted mb-1">

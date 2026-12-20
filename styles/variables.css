@@ -35,9 +35,17 @@
 
   /* Màu từng chế độ luyện tập */
   --mode-quiz: #2563eb;
+  --mode-mcq: #059669;
   --mode-listening: #7c3aed;
   --mode-match: #e11d48;
   --mode-ai: #0284c7;
+
+  /* Tông pastel học tập nhẹ nhàng (EdTech cards & KPIs) */
+  --tint-blue: #eff6ff;
+  --tint-green: #ecfdf5;
+  --tint-amber: #fffbeb;
+  --tint-purple: #f5f3ff;
+  --tint-rose: #fff1f2;
 
   /* Gradients */
   --gradient-primary: linear-gradient(135deg, #2563eb, #0284c7);
@@ -75,9 +83,10 @@
   --space-6xl: 56px;
 
   /* Border Radius */
-  --radius: 16px;
+  --radius-lg: 24px;
+  --radius: 18px;
   --radius-sm: 12px;
-  --radius-xs: 8px;
+  --radius-xs: 10px;
   --radius-full: 999px;
 
   /* Motion */
@@ -86,7 +95,7 @@
   --transition-slow: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Layout */
-  --sidebar-width: 260px;
+  --sidebar-width: 248px;
   --navbar-height: 64px;
   --container-max: 1200px;
   --container-width: 92%;
@@ -134,9 +143,16 @@
 
   --accent-streak: #fb923c;
   --mode-quiz: #60a5fa;
+  --mode-mcq: #34d399;
   --mode-listening: #a78bfa;
   --mode-match: #fb7185;
   --mode-ai: #38bdf8;
+
+  --tint-blue: rgba(59, 130, 246, 0.14);
+  --tint-green: rgba(16, 185, 129, 0.14);
+  --tint-amber: rgba(245, 158, 11, 0.15);
+  --tint-purple: rgba(139, 92, 246, 0.15);
+  --tint-rose: rgba(244, 63, 94, 0.15);
 
   --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.35);
   --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
