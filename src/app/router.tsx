@@ -4,6 +4,8 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { AppShell } from '@/components/layout/AppShell';
 import { PhasePlaceholder } from '@/components/shared/PhasePlaceholder';
+import { VocabularyPage } from '@/features/vocabulary/VocabularyPage';
+import { SessionsPage } from '@/features/sessions/SessionsPage';
 
 function ProtectedShell() {
   const { user, loading } = useAuth();
@@ -40,26 +42,8 @@ export function AppRouter() {
             />
           }
         />
-        <Route
-          path="/vocabulary"
-          element={
-            <PhasePlaceholder
-              title="Từ vựng"
-              subtitle="Quản lý kho từ, tra cứu IPA/nghĩa tự động và theo dõi SRS"
-              phaseLabel="Phase 2"
-            />
-          }
-        />
-        <Route
-          path="/sessions"
-          element={
-            <PhasePlaceholder
-              title="Buổi học"
-              subtitle="Gom nhóm từ vựng theo chủ đề và theo dõi tiến độ thuộc"
-              phaseLabel="Phase 2"
-            />
-          }
-        />
+        <Route path="/vocabulary" element={<VocabularyPage />} />
+        <Route path="/sessions" element={<SessionsPage />} />
         <Route
           path="/practice"
           element={
