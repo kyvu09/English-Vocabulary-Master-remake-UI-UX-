@@ -15,6 +15,9 @@ export type PracticeDirection = 'en-vi' | 'vi-en' | 'random' | 'both' | 'ai';
 export type SrsState = 'new' | 'learning' | 'review' | 'relearning';
 export type SrsQuality = 1 | 3 | 4 | 5;
 
+export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'UNKNOWN';
+export type CefrSource = 'lexicon' | 'ai' | 'manual';
+
 export interface WordStats {
   correctCount: number;
   wrongCount: number;
@@ -49,6 +52,9 @@ export interface VocabularyWord {
   sessionName: string;
   stats?: WordStats;
   srs?: WordSrs;
+  cefrLevel?: CefrLevel;
+  cefrSource?: CefrSource;
+  cefrConfidence?: number;
   createdAt?: TimestampLike;
   updatedAt?: TimestampLike;
 }
