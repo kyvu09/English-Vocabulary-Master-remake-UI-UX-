@@ -6,6 +6,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { PhasePlaceholder } from '@/components/shared/PhasePlaceholder';
 import { VocabularyPage } from '@/features/vocabulary/VocabularyPage';
 import { SessionsPage } from '@/features/sessions/SessionsPage';
+import { PracticePage } from '@/features/practice/PracticePage';
 
 function ProtectedShell() {
   const { user, loading } = useAuth();
@@ -44,16 +45,7 @@ export function AppRouter() {
         />
         <Route path="/vocabulary" element={<VocabularyPage />} />
         <Route path="/sessions" element={<SessionsPage />} />
-        <Route
-          path="/practice"
-          element={
-            <PhasePlaceholder
-              title="Luyện tập"
-              subtitle="6 chế độ: SRS Flashcard, Quiz, Trắc nghiệm, Nghe viết, Ghép cặp & AI Quiz"
-              phaseLabel="Phase 3"
-            />
-          }
-        />
+        <Route path="/practice" element={<PracticePage />} />
         <Route
           path="/results"
           element={
