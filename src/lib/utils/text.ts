@@ -46,7 +46,8 @@ export function normalizeSearch(value = ''): string {
 export function slugify(value = ''): string {
   return normalizeSearch(value)
     .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-');
+    .replace(/[\s-]+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
 export function getWordEnglish(word?: Partial<VocabularyWord> | null): string {
