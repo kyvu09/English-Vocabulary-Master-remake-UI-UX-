@@ -160,18 +160,18 @@ export function LoginPage() {
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-background">
       {/* Left Brand Panel */}
-      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-slate-950 p-12 text-white">
+      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-12 text-white">
         <div
           className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full opacity-25 blur-3xl"
-          style={{ background: 'radial-gradient(circle, #3b82f6, transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, #6366f1, transparent 70%)' }}
         />
         <div
-          className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full opacity-25 blur-3xl"
-          style={{ background: 'radial-gradient(circle, #8b5cf6, transparent 70%)' }}
+          className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full opacity-20 blur-3xl"
+          style={{ background: 'radial-gradient(circle, #10b981, transparent 70%)' }}
         />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 font-extrabold text-lg shadow-lg">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 font-bold text-lg shadow-lg">
             EV
           </div>
           <div>

@@ -114,10 +114,10 @@ export function ResultsPage() {
       <PageHeader
         title="Kết quả học tập"
         subtitle="Theo dõi độ chính xác, lịch sử bài làm gần đây và những từ đã thuộc vững"
-        icon={<BarChart3 className="h-7 w-7 text-primary" />}
+        icon={<BarChart3 />}
         actions={
           <Button onClick={() => navigate('/practice')}>
-            <Play className="h-4 w-4" /> Luyện tập ngay
+            <Play className="h-4 w-4" aria-hidden="true" /> Luyện tập ngay
           </Button>
         }
       />
@@ -125,38 +125,46 @@ export function ResultsPage() {
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className="p-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>Bài gần đây</span>
-            <ClipboardCheck className="h-4 w-4 text-primary" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-primary">
+          <div className="mt-2 text-2xl font-bold tabular-nums text-foreground">
             <NumberTicker value={kpis.totalAttempts} />
           </div>
         </Card>
         <Card className="p-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>Chính xác TB</span>
-            <Target className="h-4 w-4 text-emerald-500" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+              <Target className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+          <div className="mt-2 text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             <NumberTicker value={kpis.avgAcc} suffix="%" />
           </div>
         </Card>
         <Card className="p-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>Từ đạt ≥ 80%</span>
-            <Award className="h-4 w-4 text-violet-500" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/12 text-violet-600 dark:text-violet-400">
+              <Award className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-violet-600 dark:text-violet-400">
+          <div className="mt-2 text-2xl font-bold tabular-nums text-violet-600 dark:text-violet-400">
             <NumberTicker value={kpis.masteredCount} />
           </div>
         </Card>
         <Card className="p-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>Điểm cao nhất / bài</span>
-            <Flame className="h-4 w-4 text-amber-500" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400">
+              <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </div>
-          <div className="mt-2 text-2xl font-extrabold tabular-nums text-amber-600 dark:text-amber-400">
+          <div className="mt-2 text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
             <NumberTicker value={kpis.bestPoints} suffix="đ" />
           </div>
         </Card>

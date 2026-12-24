@@ -107,10 +107,10 @@ export function PracticeConfig({
               }}
               aria-pressed={selected}
               className={cn(
-                'relative flex flex-col items-start rounded-2xl border p-4 text-left transition-all cursor-pointer',
+                'relative flex flex-col items-start rounded-2xl border p-4.5 text-left transition-all duration-150 cursor-pointer',
                 selected
-                  ? 'border-primary bg-primary/6 shadow-sm ring-2 ring-primary/25'
-                  : 'border-border bg-card hover:bg-secondary/50'
+                  ? 'border-primary/60 bg-primary/[0.04] shadow-sm ring-1 ring-primary/25'
+                  : 'border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-primary/30 hover:shadow-md'
               )}
             >
               <div className="flex w-full items-center justify-between gap-2">
@@ -129,7 +129,7 @@ export function PracticeConfig({
                   {selected && <CheckCircle2 className="h-5 w-5 text-primary" />}
                 </div>
               </div>
-              <div className="mt-3 text-base font-bold text-foreground">{m.label}</div>
+              <div className="mt-3.5 text-[15px] font-semibold text-foreground">{m.label}</div>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{m.desc}</p>
             </button>
           );

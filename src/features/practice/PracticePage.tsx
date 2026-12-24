@@ -202,7 +202,7 @@ export function PracticePage() {
         <PageHeader
           title="Luyện tập"
           subtitle="6 chế độ học tương tác kèm SRS, âm thanh phản hồi và điểm combo"
-          icon={<Gamepad2 className="h-7 w-7 text-primary" />}
+          icon={<Gamepad2 />}
         />
         <EmptyState
           icon={<BookOpen className="h-6 w-6 text-primary" />}
@@ -225,7 +225,7 @@ export function PracticePage() {
           <PageHeader
             title="Luyện tập"
             subtitle="Chọn 1 trong 6 chế độ — mọi kết quả đều tự động tối ưu lịch ôn tập SRS và tích điểm Rank"
-            icon={<Gamepad2 className="h-7 w-7 text-primary" />}
+            icon={<Gamepad2 />}
           />
           <PracticeConfig
             config={config}

@@ -138,10 +138,10 @@ export function LeaderboardPage() {
       <PageHeader
         title="Xếp hạng cá nhân"
         subtitle="Theo dõi cấp bậc tuần này, phân bổ điểm 6 chế độ và lộ trình thăng hạng 7 cấp"
-        icon={<Award className="h-7 w-7 text-amber-500" />}
+        icon={<Award />}
         actions={
           <Button onClick={() => navigate('/practice')}>
-            <Flame className="h-4 w-4" /> Tích thêm điểm
+            <Flame className="h-4 w-4" aria-hidden="true" /> Tích thêm điểm
           </Button>
         }
       />
@@ -154,28 +154,27 @@ export function LeaderboardPage() {
               Cấp bậc hiện tại
             </div>
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 18 }}
-              className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl border-3 shadow-lg"
+              transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+              className="mx-auto flex h-22 w-22 items-center justify-center rounded-3xl border"
               style={{
-                borderColor: rank.color,
-                backgroundColor: `${rank.color}18`,
-                boxShadow: `0 12px 32px -8px ${rank.color}55`
+                borderColor: `${rank.color}45`,
+                backgroundColor: `${rank.color}14`
               }}
             >
-              <RankIcon icon={rank.icon} className="h-12 w-12" style={{ color: rank.color }} />
+              <RankIcon icon={rank.icon} className="h-11 w-11" style={{ color: rank.color }} />
             </motion.div>
 
             <h2
-              className="text-3xl font-extrabold uppercase tracking-wide"
+              className="text-2xl sm:text-3xl font-bold tracking-tight"
               style={{ color: rank.color }}
             >
               {rank.name}
             </h2>
-            <div className="text-4xl font-extrabold tabular-nums">
+            <div className="text-3xl sm:text-4xl font-bold tabular-nums text-foreground">
               <NumberTicker value={totalPoints} />{' '}
-              <span className="text-base font-semibold text-muted-foreground">điểm</span>
+              <span className="text-base font-medium text-muted-foreground">điểm</span>
             </div>
           </div>
 
@@ -203,9 +202,9 @@ export function LeaderboardPage() {
 
             <div className="flex items-center justify-between gap-3 border-t border-border pt-4 mt-4">
               <div>
-                <div className="text-sm font-bold">Đổi màu giao diện theo Rank</div>
+                <div className="text-sm font-semibold">Điểm nhấn màu theo Rank</div>
                 <div className="text-xs text-muted-foreground">
-                  Tắt để giữ tông xanh dương mặc định
+                  Hiển thị màu đặc trưng của cấp bậc trên thanh điều hướng & huy hiệu
                 </div>
               </div>
               <Switch checked={rankThemeEnabled} onCheckedChange={handleRankThemeToggle} />
@@ -221,14 +220,14 @@ export function LeaderboardPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-blue-500/20 bg-blue-500/8 p-3.5">
-                <div className="text-xs font-semibold text-muted-foreground">Reset tuần sau</div>
-                <div className="mt-1 text-sm font-extrabold text-primary">{resetInfo.timeLeft}</div>
+              <div className="rounded-xl border border-border bg-secondary/40 p-3.5">
+                <div className="text-xs font-medium text-muted-foreground">Reset tuần sau</div>
+                <div className="mt-1 text-sm font-bold text-foreground">{resetInfo.timeLeft}</div>
                 <div className="mt-0.5 text-[11px] text-muted-foreground">{resetInfo.resetDate}</div>
               </div>
-              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/8 p-3.5">
-                <div className="text-xs font-semibold text-muted-foreground">Điểm bảo lưu (1/3)</div>
-                <div className="mt-1 text-sm font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+              <div className="rounded-xl border border-border bg-secondary/40 p-3.5">
+                <div className="text-xs font-medium text-muted-foreground">Điểm bảo lưu (1/3)</div>
+                <div className="mt-1 text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                   ~ {carryOverEstimate}đ
                 </div>
                 <div className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">

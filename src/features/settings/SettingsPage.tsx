@@ -106,7 +106,7 @@ export function SettingsPage() {
       <PageHeader
         title="Cài đặt"
         subtitle="Quản lý hồ sơ cá nhân, giao diện, mục tiêu SRS, âm thanh phản hồi và khóa AI"
-        icon={<Settings className="h-7 w-7 text-primary" />}
+        icon={<Settings />}
       />
 
       {/* 1. Account & Profile */}
@@ -213,13 +213,13 @@ export function SettingsPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-secondary/40 p-4">
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-secondary/35 p-4">
             <div>
-              <div className="text-sm font-bold">
-                Màu giao diện theo cấp bậc Rank ({rank.name})
+              <div className="text-sm font-semibold">
+                Điểm nhấn màu theo cấp bậc Rank ({rank.name})
               </div>
               <div className="text-xs text-muted-foreground">
-                Tự động điều chỉnh màu nhấn chủ đạo tương ứng hạng hiện tại của bạn
+                Hiển thị sắc màu cấp bậc trên huy hiệu và thanh tiến độ (giữ nút bấm luôn hài hòa)
               </div>
             </div>
             <Switch
