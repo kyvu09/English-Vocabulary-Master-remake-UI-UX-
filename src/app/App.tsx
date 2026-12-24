@@ -1,16 +1,56 @@
+import { useEffect } from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Toaster } from 'sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { AuthProvider } from '@/features/auth/AuthProvider';
+import {
+  applyThemeToDocument,
+  useSettingsStore
+} from '@/features/settings/settingsStore';
+import { AppRouter } from './router';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 2,
+      retry: 1
+    }
+  }
+});
+
+function ThemeSync() {
+  const theme = useSettingsStore((s) => s.theme);
+  const rankThemeEnabled = useSettingsStore((s) => s.rankThemeEnabled);
+  const currentRankSlug = useSettingsStore((s) => s.currentRankSlug);
+
+  useEffect(() => {
+    applyThemeToDocument(theme, rankThemeEnabled, currentRankSlug);
+
+    if (theme !== 'system') return;
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!mq) return;
+    const onChange = () => applyThemeToDocument('system', rankThemeEnabled, currentRankSlug);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, [theme, rankThemeEnabled, currentRankSlug]);
+
+  return null;
+}
+
 export function App() {
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="max-w-md w-full rounded-2xl border bg-card p-8 text-center shadow-sm">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground font-extrabold text-lg">
-          EV
-        </div>
-        <h1 className="text-2xl font-extrabold tracking-tight">EV Master v2.0</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Phase 0 hoàn tất — Nền tảng Vite + React 19 + TypeScript + Tailwind CSS v4 + PWA đã sẵn sàng.
-        </p>
-      </div>
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <ThemeSync />
+            <AppRouter />
+            <Toaster position="top-right" richColors closeButton />
+          </AuthProvider>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 }
 

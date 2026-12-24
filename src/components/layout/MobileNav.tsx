@@ -1,0 +1,36 @@
+import { NavLink } from 'react-router-dom';
+import { Award, BookOpen, Gamepad2, Home, Layers } from 'lucide-react';
+import { cn } from '@/lib/utils/cn';
+
+const MOBILE_TABS = [
+  { to: '/dashboard', label: 'Trang chủ', icon: Home },
+  { to: '/vocabulary', label: 'Từ vựng', icon: BookOpen },
+  { to: '/practice', label: 'Luyện tập', icon: Gamepad2 },
+  { to: '/sessions', label: 'Buổi học', icon: Layers },
+  { to: '/leaderboard', label: 'Xếp hạng', icon: Award }
+] as const;
+
+export function MobileNav() {
+  return (
+    <nav
+      aria-label="Điều hướng di động"
+      className="fixed bottom-0 inset-x-0 z-40 flex lg:hidden items-center justify-around border-t border-border bg-card/95 backdrop-blur-md px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+    >
+      {MOBILE_TABS.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          className={({ isActive }) =>
+            cn(
+              'flex min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition-colors',
+              isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+            )
+          }
+        >
+          <item.icon className="h-5 w-5" />
+          <span>{item.label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
