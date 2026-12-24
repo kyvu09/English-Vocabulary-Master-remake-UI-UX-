@@ -1,11 +1,57 @@
 import path from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const MPA_PAGES = [
+  'login',
+  'dashboard',
+  'vocabulary',
+  'sessions',
+  'practice',
+  'results',
+  'leaderboard',
+  'settings'
+] as const;
+
+/**
+ * Rewrites clean MPA paths like `/vocabulary` or `/vocabulary?action=add`
+ * directly to `/vocabulary/index.html` in both `vite dev` and `vite preview`,
+ * matching Firebase Hosting clean URLs with zero trailing-slash redirects.
+ */
+function mpaCleanUrlsPlugin(): Plugin {
+  const rewriteMiddleware = (
+    req: { url?: string },
+    _res: unknown,
+    next: () => void
+  ) => {
+    if (req.url) {
+      const [pathname, search = ''] = req.url.split('?');
+      const clean = pathname.replace(/\/+$/, '');
+      const slug = clean.slice(1);
+      if ((MPA_PAGES as readonly string[]).includes(slug)) {
+        req.url = `/${slug}/index.html${search ? `?${search}` : ''}`;
+      }
+    }
+    next();
+  };
+
+  return {
+    name: 'ev-master-mpa-clean-urls',
+    configureServer(server) {
+      server.middlewares.use(rewriteMiddleware);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(rewriteMiddleware);
+    }
+  };
+}
+
 export default defineConfig({
+  appType: 'mpa',
   plugins: [
+    mpaCleanUrlsPlugin(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -14,13 +60,14 @@ export default defineConfig({
       manifest: {
         name: 'EV Master — Học Từ Vựng Tiếng Anh',
         short_name: 'EV Master',
-        description: 'Ứng dụng học từ vựng tiếng Anh thông minh với SRS, 6 chế độ luyện tập, Gamification và Activity Heatmap.',
-        theme_color: '#2563eb',
-        background_color: '#090d16',
+        description:
+          'Ứng dụng học từ vựng tiếng Anh thông minh với SRS, 6 chế độ luyện tập, Gamification và Activity Heatmap.',
+        theme_color: '#4f46e5',
+        background_color: '#0b0f19',
         display: 'standalone',
         orientation: 'portrait-primary',
         scope: '/',
-        start_url: '/',
+        start_url: '/dashboard',
         lang: 'vi',
         icons: [
           {
@@ -39,8 +86,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallback: null,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -79,9 +125,19 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 650,
     rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        login: path.resolve(__dirname, 'login/index.html'),
+        dashboard: path.resolve(__dirname, 'dashboard/index.html'),
+        vocabulary: path.resolve(__dirname, 'vocabulary/index.html'),
+        sessions: path.resolve(__dirname, 'sessions/index.html'),
+        practice: path.resolve(__dirname, 'practice/index.html'),
+        results: path.resolve(__dirname, 'results/index.html'),
+        leaderboard: path.resolve(__dirname, 'leaderboard/index.html'),
+        settings: path.resolve(__dirname, 'settings/index.html')
+      },
       output: {
         manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
           'vendor-motion': ['motion'],
           'vendor-charts': ['recharts'],

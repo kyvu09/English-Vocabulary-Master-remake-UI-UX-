@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/navigation';
 import { collection, getDocs } from 'firebase/firestore';
 import { motion } from 'motion/react';
 import {

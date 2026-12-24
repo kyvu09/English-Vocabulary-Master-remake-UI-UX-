@@ -1,39 +1,13 @@
 <!doctype html>
-<html lang="vi" suppressHydrationWarning>
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#4f46e5" />
-    <meta name="description" content="EV Master — Ứng dụng học từ vựng tiếng Anh thông minh với SRS, 6 chế độ luyện tập, Gamification và Activity Heatmap." />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="EV Master" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="refresh" content="0;url=/dashboard" />
     <title>EV Master — English Vocabulary Master</title>
     <script>
-      (function () {
-        try {
-          var pref = localStorage.getItem('app-theme') || 'system';
-          var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (isDark) document.documentElement.classList.add('dark');
-          var rankPref = localStorage.getItem('app-rank-theme');
-          var rankName = localStorage.getItem('app-rank-name');
-          if (rankPref !== 'off' && rankName) {
-            document.documentElement.setAttribute('data-rank-theme', rankName);
-          }
-        } catch (e) {}
-      })();
+      window.location.replace('/dashboard' + window.location.search + window.location.hash);
     </script>
   </head>
-  <body class="bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary">
-    <div id="root"></div>
-    <script type="module" src="/src/app/main.tsx"></script>
-  </body>
+  <body></body>
 </html>

@@ -1,4 +1,3 @@
-import { NavLink } from 'react-router-dom';
 import {
   Award,
   BarChart3,
@@ -12,6 +11,7 @@ import {
   Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import { isRouteActive } from '@/lib/navigation';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSettingsStore } from '@/features/settings/settingsStore';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -49,33 +49,29 @@ export function Sidebar() {
         </div>
       )}
       {items.map((item) => {
+        const active = isRouteActive(item.to);
         const link = (
-          <NavLink
+          <a
             key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              cn(
-                'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
-                collapsed && 'justify-center px-0',
-                isActive
-                  ? 'bg-primary/10 text-primary font-semibold'
-                  : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground'
-              )
-            }
-          >
-            {({ isActive }) => (
-              <>
-                {isActive && !collapsed && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary"
-                  />
-                )}
-                <item.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                {!collapsed && <span className="truncate">{item.label}</span>}
-              </>
+            href={item.to}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
+              collapsed && 'justify-center px-0',
+              active
+                ? 'bg-primary/10 text-primary font-semibold'
+                : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground'
             )}
-          </NavLink>
+          >
+            {active && !collapsed && (
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary"
+              />
+            )}
+            <item.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+            {!collapsed && <span className="truncate">{item.label}</span>}
+          </a>
         );
 
         if (collapsed) {
@@ -101,7 +97,7 @@ export function Sidebar() {
     >
       {/* Brand header */}
       <div className="flex h-16 items-center justify-between px-4 border-b border-border/70">
-        <NavLink to="/dashboard" className="flex items-center gap-2.5 min-w-0">
+        <a href="/dashboard" className="flex items-center gap-2.5 min-w-0">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold text-sm shadow-xs">
             EV
           </div>
@@ -115,7 +111,7 @@ export function Sidebar() {
               </div>
             </div>
           )}
-        </NavLink>
+        </a>
         <button
           type="button"
           onClick={() => setCollapsed(!collapsed)}
@@ -144,7 +140,7 @@ export function Sidebar() {
             collapsed && 'flex-col justify-center gap-2 bg-transparent p-1'
           )}
         >
-          <NavLink to="/settings" className="flex items-center gap-2.5 min-w-0 flex-1">
+          <a href="/settings" className="flex items-center gap-2.5 min-w-0 flex-1">
             <Avatar className="h-8.5 w-8.5 shrink-0 border border-border">
               <AvatarImage src={user?.photoURL || undefined} alt={label} />
               <AvatarFallback>{initial}</AvatarFallback>
@@ -157,7 +153,7 @@ export function Sidebar() {
                 </div>
               </div>
             )}
-          </NavLink>
+          </a>
           <Tooltip delayDuration={120}>
             <TooltipTrigger asChild>
               <button

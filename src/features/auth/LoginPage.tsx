@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { navigateTo } from '@/lib/navigation';
 import {
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -73,8 +73,14 @@ export function LoginPage() {
     null
   );
 
+  useEffect(() => {
+    if (!loading && user) {
+      navigateTo('/dashboard', { replace: true });
+    }
+  }, [loading, user]);
+
   if (!loading && user) {
-    return <Navigate to="/dashboard" replace />;
+    return null;
   }
 
   const handleLogin = async (e: React.FormEvent) => {

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi" suppressHydrationWarning>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta name="description" content="Kết quả học tập EV Master — Lịch sử làm bài và từ đã thuộc vững." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Kết quả học tập — EV Master</title>
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('app-theme') || 'system';
+          var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) document.documentElement.classList.add('dark');
+          var rankPref = localStorage.getItem('app-rank-theme');
+          var rankName = localStorage.getItem('app-rank-name');
+          if (rankPref !== 'off' && rankName) document.documentElement.setAttribute('data-rank-theme', rankName);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary">
+    <div id="root"></div>
+    <script type="module" src="/src/pages/results.tsx"></script>
+  </body>
+</html>

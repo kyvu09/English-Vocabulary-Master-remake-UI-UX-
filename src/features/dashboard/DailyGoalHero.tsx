@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/navigation';
 import { motion } from 'motion/react';
 import { Clock, Play, Plus, SlidersHorizontal, Sparkles, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';

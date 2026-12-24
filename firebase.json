@@ -1,16 +1,22 @@
 {
   "hosting": {
     "public": "dist",
+    "cleanUrls": true,
+    "trailingSlash": false,
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
     ],
     "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
-      }
+      { "source": "/login", "destination": "/login/index.html" },
+      { "source": "/dashboard", "destination": "/dashboard/index.html" },
+      { "source": "/vocabulary", "destination": "/vocabulary/index.html" },
+      { "source": "/sessions", "destination": "/sessions/index.html" },
+      { "source": "/practice", "destination": "/practice/index.html" },
+      { "source": "/results", "destination": "/results/index.html" },
+      { "source": "/leaderboard", "destination": "/leaderboard/index.html" },
+      { "source": "/settings", "destination": "/settings/index.html" }
     ],
     "headers": [
       {
@@ -23,7 +29,16 @@
         ]
       },
       {
-        "source": "/@(index.html|sw.js|registerSW.js|manifest.webmanifest)",
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/@(sw.js|registerSW.js|manifest.webmanifest)",
         "headers": [
           {
             "key": "Cache-Control",
