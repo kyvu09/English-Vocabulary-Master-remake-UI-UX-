@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -31,6 +32,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -159,15 +161,87 @@ export function PracticeConfig({
 
   const activeMeta = PRACTICE_MODES.find((m) => m.value === config.mode) || PRACTICE_MODES[0];
   const ModeIcon = MODE_ICONS[activeMeta.value];
-  const notEnoughWords = eligiblePool.length < activeMeta.minWords;
+  const maxAvailable = eligiblePool.length;
+  const notEnoughWords = maxAvailable < activeMeta.minWords;
 
   const showDirection = config.mode === 'quiz' || config.mode === 'multiple_choice';
   const showMcqTime = config.mode === 'multiple_choice';
 
   const countChoices = config.mode === 'ai_quiz' ? [5, 8, 10] : [5, 10, 15, 20, 30];
 
+  const [countInput, setCountInput] = useState(String(config.questionCount));
+  const [clampedHint, setClampedHint] = useState<string | null>(null);
+
   const update = (patch: Partial<PracticeConfigOptions>) => {
     onChange({ ...config, ...patch });
+  };
+
+  // Auto-clamp questionCount when switching source/session to a smaller pool
+  useEffect(() => {
+    if (maxAvailable > 0 && config.questionCount > maxAvailable) {
+      onChange({ ...config, questionCount: maxAvailable });
+      setCountInput(String(maxAvailable));
+      setClampedHint(`Đã tự động điều chỉnh về tối đa ${maxAvailable} từ hiện có.`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [maxAvailable]);
+
+  // Keep input synced when preset buttons or external config changes
+  useEffect(() => {
+    setCountInput(String(config.questionCount));
+  }, [config.questionCount]);
+
+  const handleCountInputChange = (raw: string) => {
+    // Allow clearing field temporarily while typing
+    if (raw === '') {
+      setCountInput('');
+      setClampedHint(null);
+      return;
+    }
+
+    const digitsOnly = raw.replace(/\D/g, '');
+    if (!digitsOnly) return;
+
+    const parsed = Number(digitsOnly);
+    if (maxAvailable > 0 && parsed > maxAvailable) {
+      setCountInput(String(maxAvailable));
+      update({ questionCount: maxAvailable });
+      setClampedHint(`Vượt quá số từ hiện có — đã tự động đặt tối đa ${maxAvailable} từ.`);
+      return;
+    }
+
+    setClampedHint(null);
+    setCountInput(String(parsed));
+    if (parsed >= 1) {
+      update({ questionCount: parsed });
+    }
+  };
+
+  const handleCountInputBlur = () => {
+    const parsed = Number(countInput);
+    const minVal = Math.min(1, maxAvailable || 1);
+    if (!Number.isFinite(parsed) || parsed < 1) {
+      const safe = Math.min(minVal, maxAvailable || 1);
+      setCountInput(String(safe));
+      update({ questionCount: safe });
+      return;
+    }
+    if (maxAvailable > 0 && parsed > maxAvailable) {
+      setCountInput(String(maxAvailable));
+      update({ questionCount: maxAvailable });
+      setClampedHint(`Vượt quá số từ hiện có — đã tự động đặt tối đa ${maxAvailable} từ.`);
+    }
+  };
+
+  const handleSelectPresetCount = (n: number) => {
+    if (maxAvailable > 0 && n > maxAvailable) {
+      update({ questionCount: maxAvailable });
+      setCountInput(String(maxAvailable));
+      setClampedHint(`Đã tự động đặt tối đa ${maxAvailable} từ hiện có.`);
+      return;
+    }
+    setClampedHint(null);
+    update({ questionCount: n });
   };
 
   return (
@@ -253,38 +327,93 @@ export function PracticeConfig({
                   <SelectValue placeholder="-- Chọn buổi học --" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tất cả buổi học</SelectItem>
-                  {sessions.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.name}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="all">Tất cả buổi học ({allWords.length} từ)</SelectItem>
+                  {sessions.map((s) => {
+                    const count = allWords.filter(
+                      (w) => w.sessionId === s.id || (!w.sessionId && w.sessionName === s.name)
+                    ).length;
+                    return (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.name} ({count} từ)
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {/* Question count */}
-            <div className="space-y-2">
-              <Label>Số lượng từ / câu</Label>
-              <div className="flex flex-wrap gap-2">
-                {countChoices.map((n) => (
+            {/* Question count: Presets + Custom input with auto-clamp */}
+            <div className="space-y-2.5 sm:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Label htmlFor="practice-custom-count">Số lượng từ / câu cần ôn</Label>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  Tối đa hiện có: <strong className="text-foreground">{maxAvailable}</strong> từ
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {countChoices.map((n) => {
+                  const isOver = maxAvailable > 0 && n > maxAvailable;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={isOver}
+                      onClick={() => handleSelectPresetCount(n)}
+                      className={cn(
+                        'h-9 min-w-[46px] rounded-xl border px-3 text-xs font-bold tabular-nums transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed',
+                        config.questionCount === n
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-background text-foreground hover:bg-secondary'
+                      )}
+                    >
+                      {n}
+                    </button>
+                  );
+                })}
+
+                {maxAvailable > 0 && (
                   <button
-                    key={n}
                     type="button"
-                    onClick={() => update({ questionCount: n })}
+                    onClick={() => handleSelectPresetCount(maxAvailable)}
                     className={cn(
-                      'h-9 min-w-[46px] rounded-xl border px-3 text-xs font-bold tabular-nums transition-all cursor-pointer',
-                      config.questionCount === n
+                      'h-9 rounded-xl border px-3 text-xs font-bold tabular-nums transition-all cursor-pointer',
+                      config.questionCount === maxAvailable
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-background text-foreground hover:bg-secondary'
                     )}
                   >
-                    {n}
+                    Tất cả ({maxAvailable})
                   </button>
-                ))}
+                )}
+
+                <div className="flex items-center gap-2 ml-auto sm:ml-1">
+                  <Input
+                    id="practice-custom-count"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={maxAvailable || undefined}
+                    value={countInput}
+                    onChange={(e) => handleCountInputChange(e.target.value)}
+                    onBlur={handleCountInputBlur}
+                    placeholder="Tự nhập..."
+                    disabled={maxAvailable === 0}
+                    className="h-9 w-28 rounded-xl text-center font-mono text-sm font-semibold tabular-nums"
+                  />
+                  <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+                    / {maxAvailable} từ
+                  </span>
+                </div>
               </div>
+
+              {clampedHint && (
+                <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                  {clampedHint}
+                </p>
+              )}
             </div>
 
             {/* Direction */}
