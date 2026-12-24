@@ -194,11 +194,11 @@ export function VocabDataTable({
   });
 
   return (
-    <div className="hidden md:block overflow-x-auto rounded-xl border border-border">
+    <div className="hidden md:block overflow-x-auto rounded-xl border border-border/80">
       <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-secondary/60 text-xs uppercase tracking-wider text-muted-foreground">
+        <thead className="bg-secondary/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {table.getHeaderGroups().map((hg) => (
-            <tr key={hg.id} className="border-b border-border">
+            <tr key={hg.id} className="border-b border-border/80">
               {hg.headers.map((header) => (
                 <th key={header.id} className="px-4 py-3 font-semibold">
                   {header.isPlaceholder
@@ -209,9 +209,9 @@ export function VocabDataTable({
             </tr>
           ))}
         </thead>
-        <tbody className="divide-y divide-border bg-card">
+        <tbody className="divide-y divide-border/70 bg-card">
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className="transition-colors hover:bg-secondary/40">
+            <tr key={row.id} className="transition-colors hover:bg-secondary/35">
               {row.getVisibleCells().map((cell) => (
                 <td key={cell.id} className="px-4 py-3 align-middle">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}

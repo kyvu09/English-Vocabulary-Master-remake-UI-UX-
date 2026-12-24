@@ -110,8 +110,8 @@ export function WeeklyChart({ dailyActivity, dailyGoal }: WeeklyChartProps) {
                         entry.count >= dailyGoal
                           ? '#10b981'
                           : entry.isToday
-                            ? 'var(--primary)'
-                            : '#94a3b8'
+                            ? '#4f46e5'
+                            : '#cbd5e1'
                       }
                     />
                   ))}

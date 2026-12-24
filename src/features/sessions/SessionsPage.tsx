@@ -6,6 +6,7 @@ import {
   BookOpen,
   CheckCircle2,
   Clock,
+  FolderOpen,
   Layers,
   Loader2,
   Play,
@@ -38,8 +39,6 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog';
-
-const SESSION_ACCENTS = ['#2563eb', '#059669', '#7c3aed', '#d97706', '#e11d48', '#0284c7'];
 
 export function SessionsPage() {
   const navigate = useNavigate();
@@ -146,45 +145,48 @@ export function SessionsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Buổi học"
-        subtitle="Gom nhóm từ vựng theo chủ đề và theo dõi tiến độ thuộc & lịch ôn từng buổi"
-        icon={<Layers className="h-7 w-7 text-primary" />}
+        subtitle="Tổ chức từ vựng theo chủ đề hoặc ngày học và theo dõi mức độ thành thạo"
+        icon={<Layers />}
         actions={
           <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4" /> Tạo buổi học mới
+            <Plus className="h-4 w-4" aria-hidden="true" /> Tạo buổi học mới
           </Button>
         }
       />
 
-      {/* Summary & Search Strip */}
+      {/* Toolbar: Metrics + Search */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold shadow-2xs">
-            <Layers className="h-4 w-4 text-primary" />
+          <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <Layers className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             <span className="tabular-nums">{sessions.length} buổi học</span>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold shadow-2xs">
-            <BookOpen className="h-4 w-4 text-emerald-500" />
+          <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <BookOpen className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             <span className="tabular-nums">{words.length} từ vựng</span>
           </div>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <div className="relative w-full sm:w-80">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             type="search"
             placeholder="Tìm nhanh buổi học..."
-            className="pl-9"
+            className="pl-10 rounded-xl bg-card"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
       </div>
 
-      {/* Sessions Grid */}
+      {/* Sessions Grid — Clean uniform cards, NO colored top borders */}
       {loading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-48 w-full rounded-2xl" />
+            <Skeleton key={i} className="h-52 w-full rounded-2xl" />
           ))}
         </div>
       ) : sessions.length === 0 ? (
@@ -214,28 +216,40 @@ export function SessionsPage() {
               due: 0,
               pct: 0
             };
-            const accent = SESSION_ACCENTS[idx % SESSION_ACCENTS.length];
+            const isComplete = st.total > 0 && st.pct === 100;
 
             return (
               <motion.div
                 key={session.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(idx * 0.04, 0.25), duration: 0.22 }}
+                transition={{ delay: Math.min(idx * 0.03, 0.2), duration: 0.2 }}
               >
-                <Card
-                  className="group relative flex h-full flex-col justify-between overflow-hidden p-5 hover:shadow-md transition-shadow"
-                  style={{ borderTopWidth: '3px', borderTopColor: accent }}
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-base font-bold text-foreground line-clamp-2">
-                        {session.name}
-                      </h3>
+                <Card className="group flex h-full flex-col justify-between p-5 hover:border-primary/35 hover:shadow-md">
+                  <div className="space-y-4">
+                    {/* Card Header */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          aria-hidden="true"
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary transition-colors group-hover:bg-primary/10"
+                        >
+                          <FolderOpen className="h-4.5 w-4.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-[15px] font-semibold text-foreground truncate">
+                            {session.name}
+                          </h3>
+                          <div className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                            {st.total} từ vựng
+                          </div>
+                        </div>
+                      </div>
+
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                        className="h-8 w-8 shrink-0 text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10"
                         onClick={() => handleRequestDelete(session)}
                         title="Xóa buổi học"
                         aria-label={`Xóa ${session.name}`}
@@ -244,53 +258,55 @@ export function SessionsPage() {
                       </Button>
                     </div>
 
-                    <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
-                      <div className="text-3xl font-extrabold tabular-nums text-foreground">
-                        {st.total}
-                        <span className="ml-1 text-xs font-semibold text-muted-foreground">từ</span>
-                      </div>
-
-                      <div className="flex flex-wrap gap-1.5">
-                        {st.due > 0 && (
-                          <Badge variant="warning">
-                            <Clock className="h-3 w-3" /> {st.due} đến hạn
-                          </Badge>
-                        )}
-                        {st.weak > 0 ? (
-                          <Badge variant="destructive">
-                            <AlertCircle className="h-3 w-3" /> {st.weak} hay sai
-                          </Badge>
-                        ) : st.total > 0 && st.pct === 100 ? (
-                          <Badge variant="success">
-                            <CheckCircle2 className="h-3 w-3" /> Đã thuộc hết
-                          </Badge>
-                        ) : null}
-                      </div>
+                    {/* Status Badges */}
+                    <div className="flex min-h-[24px] flex-wrap items-center gap-1.5">
+                      {st.due > 0 && (
+                        <Badge variant="warning">
+                          <Clock className="h-3 w-3" aria-hidden="true" /> {st.due} đến hạn SRS
+                        </Badge>
+                      )}
+                      {st.weak > 0 && (
+                        <Badge variant="destructive">
+                          <AlertCircle className="h-3 w-3" aria-hidden="true" /> {st.weak} hay sai
+                        </Badge>
+                      )}
+                      {isComplete && (
+                        <Badge variant="success">
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Đã thuộc hết
+                        </Badge>
+                      )}
+                      {st.total === 0 && <Badge variant="outline">Chưa có từ</Badge>}
+                      {st.total > 0 && !isComplete && st.weak === 0 && st.due === 0 && (
+                        <Badge variant="secondary">Đang học</Badge>
+                      )}
                     </div>
 
-                    <div className="mt-4 space-y-1.5">
-                      <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span>Tiến độ thuộc từ</span>
-                        <span className="font-semibold tabular-nums">
-                          {st.mastered}/{st.total} ({st.pct}%)
+                    {/* Progress */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">Tiến độ thuộc từ</span>
+                        <span className="font-semibold text-foreground tabular-nums">
+                          {st.mastered}/{st.total}{' '}
+                          <span className="text-muted-foreground font-normal">({st.pct}%)</span>
                         </span>
                       </div>
                       <Progress
                         value={st.pct}
                         className="h-2"
-                        indicatorStyle={{ backgroundColor: accent }}
+                        indicatorClassName={isComplete ? 'bg-emerald-500' : 'bg-primary'}
                       />
                     </div>
                   </div>
 
-                  <div className="mt-5 flex items-center gap-2 pt-1">
+                  {/* Card Actions */}
+                  <div className="mt-5 flex items-center gap-2 pt-3 border-t border-border/60">
                     <Button
                       size="sm"
                       className="flex-1"
                       disabled={st.total === 0}
                       onClick={() => navigate(`/practice?session=${encodeURIComponent(session.id)}`)}
                     >
-                      <Play className="h-3.5 w-3.5" /> Luyện tập
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" /> Luyện tập
                     </Button>
                     <Button
                       size="sm"
@@ -300,7 +316,7 @@ export function SessionsPage() {
                         navigate(`/vocabulary?session=${encodeURIComponent(session.id)}`)
                       }
                     >
-                      <BookOpen className="h-3.5 w-3.5" /> Xem từ
+                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Xem từ
                     </Button>
                   </div>
                 </Card>
@@ -341,7 +357,11 @@ export function SessionsPage() {
                 Hủy
               </Button>
               <Button type="submit" disabled={creating}>
-                {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {creating ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
                 Tạo buổi học
               </Button>
             </DialogFooter>

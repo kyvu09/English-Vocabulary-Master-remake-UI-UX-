@@ -76,7 +76,6 @@ export function VocabularyPage() {
   const [deletingWord, setDeletingWord] = useState<VocabularyWord | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  // Support URL triggers (?action=add, ?session=xxx, ?status=due)
   useEffect(() => {
     const action = searchParams.get('action');
     const sess = searchParams.get('session');
@@ -198,33 +197,51 @@ export function VocabularyPage() {
     label: string;
     value: number;
     icon: typeof Library;
-    accent: string;
+    iconBg: string;
   }> = [
-    { key: 'all', label: 'Tất cả từ', value: kpis.total, icon: Library, accent: 'text-primary' },
-    { key: 'due', label: 'Cần ôn SRS', value: kpis.due, icon: Clock, accent: 'text-amber-500' },
+    {
+      key: 'all',
+      label: 'Tất cả từ',
+      value: kpis.total,
+      icon: Library,
+      iconBg: 'bg-primary/10 text-primary'
+    },
+    {
+      key: 'due',
+      label: 'Cần ôn SRS',
+      value: kpis.due,
+      icon: Clock,
+      iconBg: 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
+    },
     {
       key: 'mastered',
-      label: 'Đã thuộc (≥80%)',
+      label: 'Đã thuộc',
       value: kpis.mastered,
       icon: CheckCircle2,
-      accent: 'text-emerald-500'
+      iconBg: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
     },
     {
       key: 'weak',
       label: 'Hay làm sai',
       value: kpis.weak,
       icon: AlertCircle,
-      accent: 'text-red-500'
+      iconBg: 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
     },
-    { key: 'new', label: 'Chưa ôn / Mới', value: kpis.fresh, icon: Sparkles, accent: 'text-violet-500' }
+    {
+      key: 'new',
+      label: 'Từ mới',
+      value: kpis.fresh,
+      icon: Sparkles,
+      iconBg: 'bg-violet-500/12 text-violet-600 dark:text-violet-400'
+    }
   ];
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Kho từ vựng"
-        subtitle="Quản lý từ vựng, tra cứu nghĩa & IPA tự động và theo dõi lịch ôn tập SRS"
-        icon={<BookOpen className="h-7 w-7 text-primary" />}
+        subtitle="Quản lý kho từ cá nhân, tra cứu nghĩa & phiên âm IPA tự động và lịch ôn tập SRS"
+        icon={<BookOpen />}
         actions={
           <>
             {kpis.due > 0 && (
@@ -232,7 +249,7 @@ export function VocabularyPage() {
                 variant="outline"
                 onClick={() => navigate('/practice?mode=srs_flashcard&source=srs_due')}
               >
-                <Clock className="h-4 w-4 text-amber-500" /> Ôn {kpis.due} từ đến hạn
+                <Clock className="h-4 w-4 text-amber-500" aria-hidden="true" /> Ôn {kpis.due} từ đến hạn
               </Button>
             )}
             <Button
@@ -241,13 +258,13 @@ export function VocabularyPage() {
                 setDialogOpen(true);
               }}
             >
-              <Plus className="h-4 w-4" /> Thêm từ mới
+              <Plus className="h-4 w-4" aria-hidden="true" /> Thêm từ mới
             </Button>
           </>
         }
       />
 
-      {/* Interactive KPI Filter Strip */}
+      {/* Clean KPI Filter Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {kpiCards.map((item) => {
           const active = statusFilter === item.key;
@@ -258,34 +275,47 @@ export function VocabularyPage() {
               onClick={() => setStatusFilter(item.key)}
               aria-pressed={active}
               className={cn(
-                'flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer',
+                'flex items-center gap-3 rounded-2xl border p-4 text-left transition-all duration-150 cursor-pointer',
                 active
-                  ? 'border-primary bg-primary/8 shadow-xs ring-1 ring-primary/30'
-                  : 'border-border bg-card hover:bg-secondary/60'
+                  ? 'border-primary/50 bg-primary/[0.05] shadow-[0_1px_2px_rgba(79,70,229,0.08)] ring-1 ring-primary/20'
+                  : 'border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-primary/25 hover:bg-secondary/40'
               )}
             >
-              <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary', item.accent)}>
-                <item.icon className="h-5 w-5" />
+              <div
+                aria-hidden="true"
+                className={cn(
+                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+                  item.iconBg
+                )}
+              >
+                <item.icon className="h-4.5 w-4.5" />
               </div>
               <div className="min-w-0">
-                <div className="text-xl font-extrabold tabular-nums leading-tight">{item.value}</div>
-                <div className="truncate text-xs text-muted-foreground">{item.label}</div>
+                <div className="text-xl font-bold tabular-nums leading-tight text-foreground">
+                  {item.value}
+                </div>
+                <div className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
+                  {item.label}
+                </div>
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Filter Toolbar & Table/Cards */}
+      {/* Main Table Card */}
       <Card>
         <CardContent className="p-4 sm:p-6 space-y-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="relative md:col-span-5">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
               <Input
                 type="search"
                 placeholder="Tìm từ tiếng Anh, nghĩa, phiên âm, buổi học..."
-                className="pl-9"
+                className="pl-10 rounded-xl"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -293,7 +323,7 @@ export function VocabularyPage() {
 
             <div className="md:col-span-3">
               <Select value={sessionFilter} onValueChange={setSessionFilter}>
-                <SelectTrigger>
+                <SelectTrigger className="rounded-xl">
                   <SelectValue placeholder="Tất cả buổi học" />
                 </SelectTrigger>
                 <SelectContent>
@@ -309,7 +339,7 @@ export function VocabularyPage() {
 
             <div className="md:col-span-2">
               <Select value={posFilter} onValueChange={setPosFilter}>
-                <SelectTrigger>
+                <SelectTrigger className="rounded-xl">
                   <SelectValue placeholder="Loại từ" />
                 </SelectTrigger>
                 <SelectContent>
@@ -325,7 +355,7 @@ export function VocabularyPage() {
 
             <div className="md:col-span-2">
               <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortBy)}>
-                <SelectTrigger>
+                <SelectTrigger className="rounded-xl">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -348,7 +378,7 @@ export function VocabularyPage() {
             </span>
             {hasFilters && (
               <Button variant="ghost" size="sm" onClick={clearFilters}>
-                <RotateCcw className="h-3.5 w-3.5" /> Xóa bộ lọc
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Xóa bộ lọc
               </Button>
             )}
           </div>
@@ -395,7 +425,6 @@ export function VocabularyPage() {
             />
           ) : (
             <>
-              {/* Desktop DataTable */}
               <VocabDataTable
                 words={filteredWords}
                 showSessionTag={sessionFilter === 'all'}
@@ -406,7 +435,6 @@ export function VocabularyPage() {
                 onDelete={(w) => setDeletingWord(w)}
               />
 
-              {/* Mobile Cards */}
               <div className="grid gap-3 md:hidden">
                 {filteredWords.map((w) => {
                   const eng = getWordEnglish(w);
@@ -417,11 +445,13 @@ export function VocabularyPage() {
                   return (
                     <article
                       key={w.id}
-                      className="rounded-xl border border-border bg-card p-3.5 shadow-2xs space-y-2"
+                      className="rounded-xl border border-border bg-card p-4 space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="text-base font-bold text-foreground truncate">{eng}</div>
+                          <div className="text-base font-semibold text-foreground truncate">
+                            {eng}
+                          </div>
                           {w.phonetic && (
                             <div className="font-mono text-xs text-muted-foreground">
                               {w.phonetic}
@@ -432,7 +462,7 @@ export function VocabularyPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8"
+                            className="h-9 w-9"
                             onClick={() => speakWord(eng, { audioUrl: w.audioUrl })}
                             aria-label={`Nghe phát âm ${eng}`}
                           >
@@ -441,7 +471,7 @@ export function VocabularyPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8"
+                            className="h-9 w-9"
                             onClick={() => {
                               setEditingWord(w);
                               setDialogOpen(true);
@@ -453,7 +483,7 @@ export function VocabularyPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                            className="h-9 w-9 text-muted-foreground hover:text-destructive"
                             onClick={() => setDeletingWord(w)}
                             aria-label={`Xóa ${eng}`}
                           >
@@ -493,7 +523,6 @@ export function VocabularyPage() {
         </CardContent>
       </Card>
 
-      {/* Add / Edit Dialog */}
       <WordFormDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
@@ -503,7 +532,6 @@ export function VocabularyPage() {
         onSave={saveWord}
       />
 
-      {/* Delete Confirmation Dialog */}
       <Dialog open={Boolean(deletingWord)} onOpenChange={(o) => !o && setDeletingWord(null)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
