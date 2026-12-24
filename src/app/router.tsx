@@ -4,6 +4,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { AppShell } from '@/components/layout/AppShell';
 import { PhasePlaceholder } from '@/components/shared/PhasePlaceholder';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { VocabularyPage } from '@/features/vocabulary/VocabularyPage';
 import { SessionsPage } from '@/features/sessions/SessionsPage';
 import { PracticePage } from '@/features/practice/PracticePage';
@@ -33,16 +34,7 @@ export function AppRouter() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<ProtectedShell />}>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route
-          path="/dashboard"
-          element={
-            <PhasePlaceholder
-              title="Trang chủ"
-              subtitle="Mục tiêu hôm nay, Activity Heatmap & tổng quan tiến độ"
-              phaseLabel="Phase 4"
-            />
-          }
-        />
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/vocabulary" element={<VocabularyPage />} />
         <Route path="/sessions" element={<SessionsPage />} />
         <Route path="/practice" element={<PracticePage />} />
