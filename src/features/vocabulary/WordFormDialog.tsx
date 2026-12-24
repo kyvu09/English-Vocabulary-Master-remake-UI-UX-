@@ -7,7 +7,9 @@ import { toast } from 'sonner';
 import { lookupWordDetails } from '@/lib/dictionary/lookup';
 import { speakWord } from '@/lib/audio/speech';
 import { getWordEnglish, PART_OF_SPEECH_LABELS, PRIMARY_POS_OPTIONS } from '@/lib/utils/text';
-import type { StudySession, VocabularyWord } from '@/types/models';
+import { ALL_CEFR_LEVELS, CEFR_META, getWordCefrLevel } from '@/features/cefr/cefrUtils';
+import { lookupLocalCefr } from '@/features/cefr/cefrLexicon';
+import type { CefrLevel, StudySession, VocabularyWord } from '@/types/models';
 import {
   Dialog,
   DialogContent,
@@ -32,6 +34,7 @@ const wordSchema = z.object({
   english: z.string().trim().min(1, 'Vui lòng nhập từ tiếng Anh'),
   phonetic: z.string().optional(),
   partOfSpeech: z.string().optional(),
+  cefrLevel: z.string().optional(),
   meaning: z.string().trim().min(1, 'Vui lòng nhập nghĩa tiếng Việt'),
   sessionId: z.string().min(1, 'Vui lòng chọn buổi học')
 });
@@ -58,6 +61,7 @@ export function WordFormDialog({
   const [lookingUp, setLookingUp] = useState(false);
   const [lookupHint, setLookupHint] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string>('');
+  const [cefrTouchedManually, setCefrTouchedManually] = useState(false);
   const englishInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
@@ -74,6 +78,7 @@ export function WordFormDialog({
       english: '',
       phonetic: '',
       partOfSpeech: '',
+      cefrLevel: 'UNKNOWN',
       meaning: '',
       sessionId: ''
     }
@@ -82,11 +87,13 @@ export function WordFormDialog({
   useEffect(() => {
     if (!open) return;
     setLookupHint(null);
+    setCefrTouchedManually(false);
     if (editingWord) {
       reset({
         english: getWordEnglish(editingWord),
         phonetic: editingWord.phonetic || '',
         partOfSpeech: editingWord.partOfSpeech || '',
+        cefrLevel: getWordCefrLevel(editingWord),
         meaning: editingWord.meaning || '',
         sessionId: editingWord.sessionId || ''
       });
@@ -96,6 +103,7 @@ export function WordFormDialog({
         english: '',
         phonetic: '',
         partOfSpeech: '',
+        cefrLevel: 'UNKNOWN',
         meaning: '',
         sessionId: defaultSessionId && defaultSessionId !== 'all' ? defaultSessionId : sessions[0]?.id || ''
       });
@@ -114,6 +122,11 @@ export function WordFormDialog({
     setLookingUp(true);
     setLookupHint(null);
     try {
+      const localCefr = lookupLocalCefr(word);
+      if (localCefr && !cefrTouchedManually) {
+        setValue('cefrLevel', localCefr);
+      }
+
       const details = await lookupWordDetails(word);
       if (details && (details.meaning || details.phonetic || details.partOfSpeech)) {
         if (details.meaning) setValue('meaning', details.meaning, { shouldValidate: true });
@@ -122,7 +135,11 @@ export function WordFormDialog({
           setValue('partOfSpeech', details.partOfSpeech);
         }
         if (details.audioUrl) setAudioUrl(details.audioUrl);
-        setLookupHint('Đã tự động điền nghĩa, phiên âm và loại từ.');
+        setLookupHint(
+          localCefr
+            ? `Đã tự động điền nghĩa, phiên âm, loại từ và trình độ ${localCefr}.`
+            : 'Đã tự động điền nghĩa, phiên âm và loại từ.'
+        );
       } else {
         toast.info('Không tìm thấy nghĩa tự động. Bạn có thể tự nhập bên dưới.');
       }
@@ -135,6 +152,15 @@ export function WordFormDialog({
 
   const onSubmit = async (values: WordFormValues) => {
     const session = sessions.find((s) => s.id === values.sessionId);
+    const chosenCefr = (values.cefrLevel || 'UNKNOWN') as CefrLevel;
+    const autoCefr = chosenCefr === 'UNKNOWN' ? lookupLocalCefr(values.english) : null;
+    const finalCefr: CefrLevel = autoCefr || chosenCefr;
+    const finalSource = cefrTouchedManually
+      ? 'manual'
+      : autoCefr
+        ? 'lexicon'
+        : editingWord?.cefrSource;
+
     try {
       await onSave({
         id: editingWord?.id,
@@ -144,7 +170,9 @@ export function WordFormDialog({
         meaning: values.meaning,
         audioUrl: audioUrl || undefined,
         sessionId: values.sessionId,
-        sessionName: session?.name || 'Chưa xác định'
+        sessionName: session?.name || 'Chưa xác định',
+        cefrLevel: finalCefr,
+        ...(finalSource ? { cefrSource: finalSource } : {})
       });
 
       if (editingWord) {
@@ -152,16 +180,17 @@ export function WordFormDialog({
         onOpenChange(false);
       } else {
         toast.success(`Đã thêm "${values.english}" — tiếp tục nhập từ mới!`);
-        // Preserve selected session for fast batch entry (legacy loved UX)
         reset({
           english: '',
           phonetic: '',
           partOfSpeech: '',
+          cefrLevel: 'UNKNOWN',
           meaning: '',
           sessionId: values.sessionId
         });
         setAudioUrl('');
         setLookupHint(null);
+        setCefrTouchedManually(false);
         setTimeout(() => englishInputRef.current?.focus(), 80);
       }
     } catch (err) {
@@ -285,35 +314,67 @@ export function WordFormDialog({
             )}
           </div>
 
-          <div className="space-y-1.5">
-            <Label>Buổi học *</Label>
-            <Controller
-              control={control}
-              name="sessionId"
-              render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger>
-                    <SelectValue
-                      placeholder={
-                        sessions.length
-                          ? '-- Chọn buổi học --'
-                          : 'Chưa có buổi học (hãy tạo ở mục Buổi học)'
-                      }
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {sessions.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>Trình độ CEFR</Label>
+              <Controller
+                control={control}
+                name="cefrLevel"
+                render={({ field }) => (
+                  <Select
+                    value={field.value || 'UNKNOWN'}
+                    onValueChange={(v) => {
+                      setCefrTouchedManually(true);
+                      field.onChange(v);
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Chưa phân loại" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ALL_CEFR_LEVELS.map((lvl) => (
+                        <SelectItem key={lvl} value={lvl}>
+                          {lvl === 'UNKNOWN'
+                            ? 'Chưa phân loại'
+                            : `${lvl} — ${CEFR_META[lvl].title}`}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Buổi học *</Label>
+              <Controller
+                control={control}
+                name="sessionId"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger>
+                      <SelectValue
+                        placeholder={
+                          sessions.length
+                            ? '-- Chọn buổi học --'
+                            : 'Chưa có buổi học'
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {sessions.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>
+                          {s.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.sessionId && (
+                <p className="text-xs font-medium text-destructive">{errors.sessionId.message}</p>
               )}
-            />
-            {errors.sessionId && (
-              <p className="text-xs font-medium text-destructive">{errors.sessionId.message}</p>
-            )}
+            </div>
           </div>
 
           <DialogFooter className="pt-2">

@@ -11,12 +11,13 @@ import {
   query,
   serverTimestamp,
   updateDoc,
-  where
+  where,
+  writeBatch
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { getWordEnglish, normalizeSearch } from '@/lib/utils/text';
-import type { VocabularyWord } from '@/types/models';
+import type { CefrLevel, CefrSource, VocabularyWord } from '@/types/models';
 
 export interface SaveWordInput {
   id?: string;
@@ -27,6 +28,16 @@ export interface SaveWordInput {
   audioUrl?: string;
   sessionId: string;
   sessionName: string;
+  cefrLevel?: CefrLevel;
+  cefrSource?: CefrSource;
+  cefrConfidence?: number;
+}
+
+export interface CefrBatchUpdateItem {
+  wordId: string;
+  cefrLevel: CefrLevel;
+  cefrSource: CefrSource;
+  cefrConfidence?: number;
 }
 
 export function useVocabulary() {
@@ -111,7 +122,12 @@ export function useVocabulary() {
       sessionId,
       sessionName,
       updatedAt: serverTimestamp(),
-      ...(input.audioUrl ? { audioUrl: input.audioUrl } : {})
+      ...(input.audioUrl ? { audioUrl: input.audioUrl } : {}),
+      ...(input.cefrLevel ? { cefrLevel: input.cefrLevel } : {}),
+      ...(input.cefrSource ? { cefrSource: input.cefrSource } : {}),
+      ...(typeof input.cefrConfidence === 'number'
+        ? { cefrConfidence: input.cefrConfidence }
+        : {})
     };
 
     if (input.id) {
@@ -137,5 +153,32 @@ export function useVocabulary() {
     await deleteDoc(doc(db, 'users', user.uid, 'vocabulary', wordId));
   };
 
-  return { words, loading, error, saveWord, deleteWord };
+  /**
+   * Batch-updates only CEFR metadata fields without touching meaning, stats or SRS.
+   * Automatically chunks into batches of 400 writes (Firestore limit is 500).
+   */
+  const batchUpdateCefr = async (items: CefrBatchUpdateItem[]): Promise<number> => {
+    if (!user || !db) throw new Error('Bạn chưa đăng nhập.');
+    if (!items.length) return 0;
+
+    const CHUNK = 400;
+    for (let i = 0; i < items.length; i += CHUNK) {
+      const slice = items.slice(i, i + CHUNK);
+      const batch = writeBatch(db);
+      for (const item of slice) {
+        batch.update(doc(db, 'users', user.uid, 'vocabulary', item.wordId), {
+          cefrLevel: item.cefrLevel,
+          cefrSource: item.cefrSource,
+          ...(typeof item.cefrConfidence === 'number'
+            ? { cefrConfidence: item.cefrConfidence }
+            : {}),
+          updatedAt: serverTimestamp()
+        });
+      }
+      await batch.commit();
+    }
+    return items.length;
+  };
+
+  return { words, loading, error, saveWord, deleteWord, batchUpdateCefr };
 }

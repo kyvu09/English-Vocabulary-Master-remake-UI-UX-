@@ -9,6 +9,7 @@ import { Clock, Pencil, Sparkles, Trash2, Volume2 } from 'lucide-react';
 import { speakWord } from '@/lib/audio/speech';
 import { getPosLabel, getWordEnglish, getWordStatusCategory } from '@/lib/utils/text';
 import { formatNextReviewLabel } from '@/features/srs/sm2';
+import { CefrBadge } from '@/features/cefr/CefrBadge';
 import { cn } from '@/lib/utils/cn';
 import type { VocabularyWord } from '@/types/models';
 import { Badge } from '@/components/ui/badge';
@@ -76,6 +77,11 @@ export function VocabDataTable({
             </div>
           );
         }
+      },
+      {
+        id: 'cefr',
+        header: 'CEFR',
+        cell: ({ row }) => <CefrBadge level={row.original.cefrLevel} />
       },
       {
         id: 'pos',

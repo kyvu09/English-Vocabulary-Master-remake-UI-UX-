@@ -21,6 +21,17 @@ import { useSessions } from '@/features/sessions/useSessions';
 import { WordFormDialog } from './WordFormDialog';
 import { VocabDataTable } from './VocabDataTable';
 import { isWordDue, formatNextReviewLabel } from '@/features/srs/sm2';
+import {
+  ALL_CEFR_LEVELS,
+  CEFR_META,
+  CEFR_ORDERED_LEVELS,
+  compareCefrAsc,
+  compareCefrDesc,
+  getCefrCounts,
+  getWordCefrLevel
+} from '@/features/cefr/cefrUtils';
+import { CefrBadge } from '@/features/cefr/CefrBadge';
+import { BatchCefrDialog } from '@/features/cefr/BatchCefrDialog';
 import { speakWord } from '@/lib/audio/speech';
 import {
   getPosLabel,
@@ -32,7 +43,7 @@ import {
 } from '@/lib/utils/text';
 import { toMillis } from '@/lib/utils/date';
 import { cn } from '@/lib/utils/cn';
-import type { VocabularyWord } from '@/types/models';
+import type { CefrLevel, VocabularyWord } from '@/types/models';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -57,21 +68,24 @@ import {
 } from '@/components/ui/dialog';
 
 type StatusFilter = 'all' | 'due' | 'mastered' | 'weak' | 'new';
-type SortBy = 'az' | 'recent' | 'weak' | 'srs_due';
+type CefrFilter = 'all' | CefrLevel;
+type SortBy = 'az' | 'recent' | 'weak' | 'srs_due' | 'cefr_asc' | 'cefr_desc';
 
 export function VocabularyPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { words, loading, saveWord, deleteWord } = useVocabulary();
+  const { words, loading, saveWord, deleteWord, batchUpdateCefr } = useVocabulary();
   const { sessions } = useSessions();
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [cefrFilter, setCefrFilter] = useState<CefrFilter>('all');
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [sessionFilter, setSessionFilter] = useState(searchParams.get('session') || 'all');
   const [posFilter, setPosFilter] = useState('all');
   const [sortBy, setSortBy] = useState<SortBy>('az');
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [batchCefrOpen, setBatchCefrOpen] = useState(false);
   const [editingWord, setEditingWord] = useState<VocabularyWord | null>(null);
   const [deletingWord, setDeletingWord] = useState<VocabularyWord | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -80,10 +94,14 @@ export function VocabularyPage() {
     const action = searchParams.get('action');
     const sess = searchParams.get('session');
     const st = searchParams.get('status') as StatusFilter | null;
+    const cefr = searchParams.get('cefr') as CefrFilter | null;
 
     if (sess) setSessionFilter(sess);
     if (st && ['all', 'due', 'mastered', 'weak', 'new'].includes(st)) {
       setStatusFilter(st);
+    }
+    if (cefr && (cefr === 'all' || (ALL_CEFR_LEVELS as readonly string[]).includes(cefr))) {
+      setCefrFilter(cefr);
     }
     if (action === 'add') {
       setEditingWord(null);
@@ -93,6 +111,8 @@ export function VocabularyPage() {
       setSearchParams(next, { replace: true });
     }
   }, [searchParams, setSearchParams]);
+
+  const cefrCounts = useMemo(() => getCefrCounts(words), [words]);
 
   const kpis = useMemo(() => {
     let mastered = 0;
@@ -122,6 +142,7 @@ export function VocabularyPage() {
         (!w.sessionId && w.sessionName === sessionName);
 
       const matchPos = posFilter === 'all' || (w.partOfSpeech || 'other') === posFilter;
+      const matchCefr = cefrFilter === 'all' || getWordCefrLevel(w) === cefrFilter;
 
       let matchStatus = true;
       if (statusFilter === 'due') {
@@ -130,7 +151,7 @@ export function VocabularyPage() {
         matchStatus = getWordStatusCategory(w).key === statusFilter;
       }
 
-      if (!matchSession || !matchPos || !matchStatus) return false;
+      if (!matchSession || !matchPos || !matchCefr || !matchStatus) return false;
       if (!keyword) return true;
 
       const bag = normalizeSearch(
@@ -139,6 +160,7 @@ export function VocabularyPage() {
           w.meaning,
           w.phonetic,
           w.sessionName,
+          getWordCefrLevel(w),
           getPosLabel(w.partOfSpeech)
         ].join(' ')
       );
@@ -160,20 +182,29 @@ export function VocabularyPage() {
           (a.srs?.nextReviewAt ?? Number.MAX_SAFE_INTEGER) -
           (b.srs?.nextReviewAt ?? Number.MAX_SAFE_INTEGER)
       );
+    } else if (sortBy === 'cefr_asc') {
+      sorted.sort(compareCefrAsc);
+    } else if (sortBy === 'cefr_desc') {
+      sorted.sort(compareCefrDesc);
     } else {
       sorted.sort((a, b) => getWordEnglish(a).localeCompare(getWordEnglish(b)));
     }
     return sorted;
-  }, [words, sessions, searchQuery, sessionFilter, posFilter, statusFilter, sortBy]);
+  }, [words, sessions, searchQuery, sessionFilter, posFilter, cefrFilter, statusFilter, sortBy]);
 
   const hasFilters = Boolean(
-    searchQuery || sessionFilter !== 'all' || posFilter !== 'all' || statusFilter !== 'all'
+    searchQuery ||
+      sessionFilter !== 'all' ||
+      posFilter !== 'all' ||
+      cefrFilter !== 'all' ||
+      statusFilter !== 'all'
   );
 
   const clearFilters = () => {
     setSearchQuery('');
     setSessionFilter('all');
     setPosFilter('all');
+    setCefrFilter('all');
     setStatusFilter('all');
     setSortBy('az');
   };
@@ -244,6 +275,17 @@ export function VocabularyPage() {
         icon={<BookOpen />}
         actions={
           <>
+            {words.length > 0 && (
+              <Button variant="outline" onClick={() => setBatchCefrOpen(true)}>
+                <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+                Phân loại CEFR
+                {cefrCounts.UNKNOWN > 0 && (
+                  <span className="ml-0.5 rounded-full bg-primary/12 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-primary">
+                    {cefrCounts.UNKNOWN}
+                  </span>
+                )}
+              </Button>
+            )}
             {kpis.due > 0 && (
               <Button
                 variant="outline"
@@ -303,6 +345,85 @@ export function VocabularyPage() {
         })}
       </div>
 
+      {/* CEFR Level Filter Strip (A1 -> C2 + Unclassified) */}
+      <Card className="p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Trình độ CEFR (A1 → C2)
+          </div>
+          {cefrFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => setCefrFilter('all')}
+              className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+            >
+              Hiện tất cả trình độ
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc theo cấp độ CEFR">
+          <button
+            type="button"
+            onClick={() => setCefrFilter('all')}
+            aria-pressed={cefrFilter === 'all'}
+            className={cn(
+              'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+              cefrFilter === 'all'
+                ? 'border-primary bg-primary text-primary-foreground shadow-2xs'
+                : 'border-border bg-background text-foreground hover:bg-secondary/70'
+            )}
+          >
+            <span>Tất cả</span>
+            <span className="font-mono text-[11px] opacity-80 tabular-nums">{words.length}</span>
+          </button>
+
+          {CEFR_ORDERED_LEVELS.map((lvl) => {
+            const meta = CEFR_META[lvl];
+            const active = cefrFilter === lvl;
+            return (
+              <button
+                key={lvl}
+                type="button"
+                title={`${lvl} (${meta.title}) — ${meta.desc}`}
+                onClick={() => setCefrFilter(active ? 'all' : lvl)}
+                aria-pressed={active}
+                className={cn(
+                  'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+                  active
+                    ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/25'
+                    : 'border-border bg-background text-foreground hover:bg-secondary/70'
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: meta.color }}
+                />
+                <span className="font-mono">{lvl}</span>
+                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                  {cefrCounts[lvl]}
+                </span>
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setCefrFilter(cefrFilter === 'UNKNOWN' ? 'all' : 'UNKNOWN')}
+            aria-pressed={cefrFilter === 'UNKNOWN'}
+            className={cn(
+              'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+              cefrFilter === 'UNKNOWN'
+                ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/25'
+                : 'border-border bg-background text-muted-foreground hover:bg-secondary/70 hover:text-foreground'
+            )}
+          >
+            <span>Chưa phân loại</span>
+            <span className="font-mono text-[11px] tabular-nums">{cefrCounts.UNKNOWN}</span>
+          </button>
+        </div>
+      </Card>
+
       {/* Main Table Card */}
       <Card>
         <CardContent className="p-4 sm:p-6 space-y-4">
@@ -360,6 +481,8 @@ export function VocabularyPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="az">Sắp xếp: A → Z</SelectItem>
+                  <SelectItem value="cefr_asc">Trình độ: A1 → C2</SelectItem>
+                  <SelectItem value="cefr_desc">Trình độ: C2 → A1</SelectItem>
                   <SelectItem value="recent">Mới thêm gần đây</SelectItem>
                   <SelectItem value="weak">Hay sai nhất</SelectItem>
                   <SelectItem value="srs_due">Đến hạn SRS trước</SelectItem>
@@ -495,6 +618,7 @@ export function VocabularyPage() {
                       <div className="text-sm text-foreground">{w.meaning}</div>
 
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <CefrBadge level={w.cefrLevel} showTooltip={false} />
                         {posLabel && <Badge variant="secondary">{posLabel}</Badge>}
                         {w.sessionName && <Badge variant="outline">{w.sessionName}</Badge>}
                         <Badge variant={srs.isDue ? 'warning' : srs.isNew ? 'purple' : 'outline'}>
@@ -530,6 +654,13 @@ export function VocabularyPage() {
         sessions={sessions}
         defaultSessionId={sessionFilter}
         onSave={saveWord}
+      />
+
+      <BatchCefrDialog
+        open={batchCefrOpen}
+        onOpenChange={setBatchCefrOpen}
+        words={words}
+        onCommit={batchUpdateCefr}
       />
 
       <Dialog open={Boolean(deletingWord)} onOpenChange={(o) => !o && setDeletingWord(null)}>
