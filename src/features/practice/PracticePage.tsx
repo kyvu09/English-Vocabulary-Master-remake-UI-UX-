@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from '@/lib/navigation';
 import { BookOpen, Gamepad2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -6,6 +6,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useVocabulary } from '@/features/vocabulary/useVocabulary';
 import { useSessions } from '@/features/sessions/useSessions';
 import { useSettingsStore } from '@/features/settings/settingsStore';
+import { getSrsQueue } from '@/features/srs/sm2';
 import {
   buildWordBatch,
   PRACTICE_MODES,
@@ -14,7 +15,7 @@ import {
   type PracticeSource
 } from './practiceUtils';
 import { commitPracticeResult } from './practiceService';
-import { PracticeConfig } from './PracticeConfig';
+import { PracticeConfig, PracticeModeSelector } from './PracticeConfig';
 import { PracticeSummary, type PracticeSummaryData } from './PracticeSummary';
 import { SrsFlashcardMode, type ModeFinishPayload } from './modes/SrsFlashcardMode';
 import { TextQuizMode } from './modes/TextQuizMode';
@@ -29,7 +30,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 
-type Stage = 'config' | 'playing' | 'summary';
+type Stage = 'select_mode' | 'configure' | 'playing' | 'summary';
 
 function readLastMode(): PracticeMode {
   try {
@@ -49,13 +50,19 @@ export function PracticePage() {
   const { sessions } = useSessions();
   const srsDailyNewLimit = useSettingsStore((s) => s.srsDailyNewLimit);
 
-  const [stage, setStage] = useState<Stage>('config');
+  const initialModeParam = searchParams.get('mode') as PracticeMode | null;
+  const hasValidModeParam = Boolean(
+    initialModeParam && PRACTICE_MODES.some((m) => m.value === initialModeParam)
+  );
+
+  // Start on mode selector unless URL explicitly passed ?mode=...
+  const [stage, setStage] = useState<Stage>(hasValidModeParam ? 'configure' : 'select_mode');
   const [runKey, setRunKey] = useState(0);
   const [activeWords, setActiveWords] = useState<VocabularyWord[]>([]);
   const [summaryData, setSummaryData] = useState<PracticeSummaryData | null>(null);
 
   const [config, setConfig] = useState<PracticeConfigOptions>({
-    mode: readLastMode(),
+    mode: hasValidModeParam && initialModeParam ? initialModeParam : readLastMode(),
     source: 'all',
     sessionId: 'all',
     direction: 'en-vi',
@@ -88,6 +95,31 @@ export function PracticePage() {
   useEffect(() => {
     return () => stopSpeaking();
   }, []);
+
+  const activeSourceLabel = useMemo(() => {
+    if (config.source === 'weak') return 'Từ hay làm sai';
+    if (config.source === 'srs_due') return 'Từ đến hạn SRS';
+    if (config.source === 'session' && config.sessionId !== 'all') {
+      const found = sessions.find((s) => s.id === config.sessionId);
+      return found ? `Buổi "${found.name}"` : undefined;
+    }
+    return undefined;
+  }, [config.source, config.sessionId, sessions]);
+
+  const handleSelectMode = (mode: PracticeMode) => {
+    const srsDueCount = getSrsQueue(words, { includeNew: false }).length;
+    setConfig((prev) => {
+      const next: PracticeConfigOptions = { ...prev, mode };
+      if (mode === 'srs_flashcard' && prev.source === 'all' && srsDueCount > 0) {
+        next.source = 'srs_due';
+      }
+      if (mode === 'ai_quiz' && prev.questionCount > 10) {
+        next.questionCount = 5;
+      }
+      return next;
+    });
+    setStage('configure');
+  };
 
   const startSession = () => {
     const pool = selectPracticeWords(words, {
@@ -178,18 +210,18 @@ export function PracticePage() {
     }
   };
 
-  const handleExit = () => {
+  const handleExitPlaying = () => {
     stopSpeaking();
-    setStage('config');
+    setStage('configure');
   };
 
   if (loading) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-12 w-64 rounded-xl" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-36 rounded-2xl" />
+            <Skeleton key={i} className="h-44 rounded-2xl" />
           ))}
         </div>
       </div>
@@ -220,21 +252,30 @@ export function PracticePage() {
 
   return (
     <div className="space-y-6">
-      {stage === 'config' && (
+      {stage === 'select_mode' && (
         <>
           <PageHeader
             title="Luyện tập"
-            subtitle="Chọn 1 trong 6 chế độ — mọi kết quả đều tự động tối ưu lịch ôn tập SRS và tích điểm Rank"
+            subtitle="Chọn 1 trong 6 chế độ bên dưới để thiết lập và bắt đầu phiên học"
             icon={<Gamepad2 />}
           />
-          <PracticeConfig
-            config={config}
-            onChange={setConfig}
+          <PracticeModeSelector
             allWords={words}
-            sessions={sessions}
-            onStart={startSession}
+            activeSourceLabel={activeSourceLabel}
+            onSelectMode={handleSelectMode}
           />
         </>
+      )}
+
+      {stage === 'configure' && (
+        <PracticeConfig
+          config={config}
+          onChange={setConfig}
+          allWords={words}
+          sessions={sessions}
+          onStart={startSession}
+          onBack={() => setStage('select_mode')}
+        />
       )}
 
       {stage === 'playing' && (
@@ -243,7 +284,7 @@ export function PracticePage() {
             <SrsFlashcardMode
               words={activeWords}
               onFinish={handleFinish}
-              onExit={handleExit}
+              onExit={handleExitPlaying}
             />
           )}
           {config.mode === 'quiz' && (
@@ -251,7 +292,7 @@ export function PracticePage() {
               words={activeWords}
               direction={config.direction}
               onFinish={handleFinish}
-              onExit={handleExit}
+              onExit={handleExitPlaying}
             />
           )}
           {config.mode === 'multiple_choice' && (
@@ -261,28 +302,28 @@ export function PracticePage() {
               direction={config.direction}
               timePerQuestion={config.mcqTimeSec}
               onFinish={handleFinish}
-              onExit={handleExit}
+              onExit={handleExitPlaying}
             />
           )}
           {config.mode === 'listening' && (
             <ListeningMode
               words={activeWords}
               onFinish={handleFinish}
-              onExit={handleExit}
+              onExit={handleExitPlaying}
             />
           )}
           {config.mode === 'matchpairs' && (
             <MatchPairsMode
               words={activeWords}
               onFinish={handleFinish}
-              onExit={handleExit}
+              onExit={handleExitPlaying}
             />
           )}
           {config.mode === 'ai_quiz' && (
             <AiQuizMode
               words={activeWords}
               onFinish={handleFinish}
-              onExit={handleExit}
+              onExit={handleExitPlaying}
             />
           )}
         </div>
@@ -292,7 +333,7 @@ export function PracticePage() {
         <PracticeSummary
           data={summaryData}
           onReplay={startSession}
-          onBackToConfig={() => setStage('config')}
+          onBackToConfig={() => setStage('select_mode')}
         />
       )}
     </div>

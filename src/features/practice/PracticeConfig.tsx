@@ -1,4 +1,7 @@
+import { motion } from 'motion/react';
 import {
+  ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Clock,
   Edit3,
@@ -25,7 +28,7 @@ import {
   type PracticeConfigOptions,
   type PracticeSource
 } from './practiceUtils';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
@@ -46,12 +49,93 @@ const MODE_ICONS: Record<PracticeMode, typeof Sparkles> = {
   ai_quiz: Sparkles
 };
 
+interface PracticeModeSelectorProps {
+  allWords: VocabularyWord[];
+  activeSourceLabel?: string;
+  onSelectMode: (mode: PracticeMode) => void;
+}
+
+export function PracticeModeSelector({
+  allWords,
+  activeSourceLabel,
+  onSelectMode
+}: PracticeModeSelectorProps) {
+  return (
+    <div className="space-y-4">
+      {activeSourceLabel && (
+        <div className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/8 px-3.5 py-2 text-xs font-semibold text-primary">
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Nguồn đã chọn sẵn: {activeSourceLabel}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {PRACTICE_MODES.map((m, idx) => {
+          const Icon = MODE_ICONS[m.value];
+          const disabled = allWords.length < m.minWords;
+          return (
+            <motion.button
+              key={m.value}
+              type="button"
+              disabled={disabled}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.03, duration: 0.2 }}
+              onClick={() => onSelectMode(m.value)}
+              className={cn(
+                'group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 cursor-pointer',
+                disabled
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'hover:border-primary/45 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+              )}
+            >
+              <div>
+                <div className="flex w-full items-center justify-between gap-2">
+                  <div
+                    className="flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-150 group-hover:scale-105"
+                    style={{ backgroundColor: `${m.color}18`, color: m.color }}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {m.badge && (
+                      <Badge variant={m.value === 'srs_flashcard' ? 'purple' : 'default'}>
+                        {m.badge}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+
+                <h2 className="mt-4 text-base font-semibold text-foreground">{m.label}</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{m.desc}</p>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-3 text-xs font-semibold">
+                <span className="text-muted-foreground">
+                  {disabled ? `Cần tối thiểu ${m.minWords} từ` : 'Thiết lập & bắt đầu'}
+                </span>
+                {!disabled && (
+                  <ArrowRight
+                    className="h-4 w-4 text-primary transition-transform duration-150 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 interface PracticeConfigProps {
   config: PracticeConfigOptions;
   onChange: (next: PracticeConfigOptions) => void;
   allWords: VocabularyWord[];
   sessions: StudySession[];
   onStart: () => void;
+  onBack: () => void;
   loading?: boolean;
 }
 
@@ -61,6 +145,7 @@ export function PracticeConfig({
   allWords,
   sessions,
   onStart,
+  onBack,
   loading
 }: PracticeConfigProps) {
   const srsDueCount = getSrsQueue(allWords, { includeNew: false }).length;
@@ -73,6 +158,7 @@ export function PracticeConfig({
   });
 
   const activeMeta = PRACTICE_MODES.find((m) => m.value === config.mode) || PRACTICE_MODES[0];
+  const ModeIcon = MODE_ICONS[activeMeta.value];
   const notEnoughWords = eligiblePool.length < activeMeta.minWords;
 
   const showDirection = config.mode === 'quiz' || config.mode === 'multiple_choice';
@@ -85,67 +171,48 @@ export function PracticeConfig({
   };
 
   return (
-    <div className="space-y-6">
-      {/* 6 Mode Cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup">
-        {PRACTICE_MODES.map((m) => {
-          const Icon = MODE_ICONS[m.value];
-          const selected = config.mode === m.value;
-          return (
-            <button
-              key={m.value}
-              type="button"
-              onClick={() => {
-                const nextPatch: Partial<PracticeConfigOptions> = { mode: m.value };
-                if (m.value === 'srs_flashcard' && srsDueCount > 0) {
-                  nextPatch.source = 'srs_due';
-                }
-                if (m.value === 'ai_quiz' && config.questionCount > 10) {
-                  nextPatch.questionCount = 5;
-                }
-                update(nextPatch);
-              }}
-              aria-pressed={selected}
-              className={cn(
-                'relative flex flex-col items-start rounded-2xl border p-4.5 text-left transition-all duration-150 cursor-pointer',
-                selected
-                  ? 'border-primary/60 bg-primary/[0.04] shadow-sm ring-1 ring-primary/25'
-                  : 'border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-primary/30 hover:shadow-md'
-              )}
-            >
-              <div className="flex w-full items-center justify-between gap-2">
-                <div
-                  className="flex h-10 w-10 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: `${m.color}18`, color: m.color }}
-                >
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {m.badge && (
-                    <Badge variant={m.value === 'srs_flashcard' ? 'purple' : 'default'}>
-                      {m.badge}
-                    </Badge>
-                  )}
-                  {selected && <CheckCircle2 className="h-5 w-5 text-primary" />}
-                </div>
-              </div>
-              <div className="mt-3.5 text-[15px] font-semibold text-foreground">{m.label}</div>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{m.desc}</p>
-            </button>
-          );
-        })}
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className="mx-auto max-w-3xl space-y-5"
+    >
+      {/* Back Button */}
+      <div>
+        <Button variant="outline" size="sm" onClick={onBack}>
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Quay lại chọn chế độ khác
+        </Button>
       </div>
 
-      {/* Config Panel */}
+      {/* Dedicated Mode Settings Card */}
       <Card>
-        <CardHeader className="pb-4">
-          <CardTitle className="text-base">Thiết lập phiên luyện tập</CardTitle>
+        <CardHeader className="border-b border-border/70 pb-5">
+          <div className="flex items-start gap-3.5">
+            <div
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+              style={{ backgroundColor: `${activeMeta.color}18`, color: activeMeta.color }}
+            >
+              <ModeIcon className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <CardTitle className="text-lg">{activeMeta.label}</CardTitle>
+                {activeMeta.badge && (
+                  <Badge variant={activeMeta.value === 'srs_flashcard' ? 'purple' : 'default'}>
+                    {activeMeta.badge}
+                  </Badge>
+                )}
+              </div>
+              <CardDescription className="mt-1">{activeMeta.desc}</CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-5">
+
+        <CardContent className="p-5 sm:p-6 space-y-6">
           {/* Source Selector */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <Label>Nguồn từ vựng</Label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {(
                 [
                   { key: 'all', label: `Tất cả (${allWords.length})`, icon: Layers },
@@ -164,10 +231,10 @@ export function PracticeConfig({
                       'flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer',
                       active
                         ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                        : 'border-border bg-background text-muted-foreground hover:text-foreground hover:bg-secondary/50'
                     )}
                   >
-                    <src.icon className="h-3.5 w-3.5 shrink-0" />
+                    <src.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{src.label}</span>
                   </button>
                 );
@@ -176,13 +243,13 @@ export function PracticeConfig({
           </div>
 
           {config.source === 'session' && (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label>Chọn buổi học</Label>
               <Select
                 value={config.sessionId || 'all'}
                 onValueChange={(v) => update({ sessionId: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger className="rounded-xl">
                   <SelectValue placeholder="-- Chọn buổi học --" />
                 </SelectTrigger>
                 <SelectContent>
@@ -197,18 +264,18 @@ export function PracticeConfig({
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {/* Question count */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label>Số lượng từ / câu</Label>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {countChoices.map((n) => (
                   <button
                     key={n}
                     type="button"
                     onClick={() => update({ questionCount: n })}
                     className={cn(
-                      'h-9 min-w-[44px] rounded-lg border px-2.5 text-xs font-bold tabular-nums transition-all cursor-pointer',
+                      'h-9 min-w-[46px] rounded-xl border px-3 text-xs font-bold tabular-nums transition-all cursor-pointer',
                       config.questionCount === n
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-background text-foreground hover:bg-secondary'
@@ -222,13 +289,13 @@ export function PracticeConfig({
 
             {/* Direction */}
             {showDirection && (
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label>Chiều dịch</Label>
                 <Select
                   value={config.direction}
                   onValueChange={(v) => update({ direction: v as PracticeDirection })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="rounded-xl">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -242,22 +309,22 @@ export function PracticeConfig({
 
             {/* MCQ time per question */}
             {showMcqTime && (
-              <div className="space-y-1.5">
-                <Label>Thời gian / câu</Label>
-                <div className="flex gap-1.5">
+              <div className="space-y-2 sm:col-span-2">
+                <Label>Thời gian cho mỗi câu hỏi</Label>
+                <div className="grid grid-cols-4 gap-2 max-w-md">
                   {[8, 12, 15, 20].map((sec) => (
                     <button
                       key={sec}
                       type="button"
                       onClick={() => update({ mcqTimeSec: sec })}
                       className={cn(
-                        'h-9 flex-1 rounded-lg border px-2 text-xs font-bold tabular-nums transition-all cursor-pointer',
+                        'h-9 rounded-xl border px-2 text-xs font-bold tabular-nums transition-all cursor-pointer',
                         config.mcqTimeSec === sec
                           ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-border bg-background text-foreground hover:bg-secondary'
                       )}
                     >
-                      {sec}s
+                      {sec} giây
                     </button>
                   ))}
                 </div>
@@ -265,7 +332,8 @@ export function PracticeConfig({
             )}
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+          {/* Footer Action */}
+          <div className="flex flex-col gap-3 border-t border-border/70 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-xs text-muted-foreground">
               {notEnoughWords ? (
                 <span className="font-semibold text-destructive">
@@ -282,17 +350,22 @@ export function PracticeConfig({
                 </span>
               )}
             </div>
-            <Button
-              size="lg"
-              disabled={notEnoughWords || loading}
-              onClick={onStart}
-              className="sm:min-w-[200px]"
-            >
-              <Play className="h-4 w-4" /> Bắt đầu luyện tập
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" onClick={onBack}>
+                Quay lại
+              </Button>
+              <Button
+                size="lg"
+                disabled={notEnoughWords || loading}
+                onClick={onStart}
+                className="sm:min-w-[190px]"
+              >
+                <Play className="h-4 w-4" aria-hidden="true" /> Bắt đầu luyện tập
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
-    </div>
+    </motion.div>
   );
 }
