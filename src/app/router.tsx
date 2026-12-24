@@ -3,11 +3,13 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { AppShell } from '@/components/layout/AppShell';
-import { PhasePlaceholder } from '@/components/shared/PhasePlaceholder';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { VocabularyPage } from '@/features/vocabulary/VocabularyPage';
 import { SessionsPage } from '@/features/sessions/SessionsPage';
 import { PracticePage } from '@/features/practice/PracticePage';
+import { ResultsPage } from '@/features/results/ResultsPage';
+import { LeaderboardPage } from '@/features/leaderboard/LeaderboardPage';
+import { SettingsPage } from '@/features/settings/SettingsPage';
 
 function ProtectedShell() {
   const { user, loading } = useAuth();
@@ -38,36 +40,9 @@ export function AppRouter() {
         <Route path="/vocabulary" element={<VocabularyPage />} />
         <Route path="/sessions" element={<SessionsPage />} />
         <Route path="/practice" element={<PracticePage />} />
-        <Route
-          path="/results"
-          element={
-            <PhasePlaceholder
-              title="Kết quả học tập"
-              subtitle="Lịch sử làm bài và danh sách từ đã thuộc vững"
-              phaseLabel="Phase 5"
-            />
-          }
-        />
-        <Route
-          path="/leaderboard"
-          element={
-            <PhasePlaceholder
-              title="Xếp hạng cá nhân"
-              subtitle="7 cấp bậc Rank, chu kỳ tuần và phân bổ điểm"
-              phaseLabel="Phase 5"
-            />
-          }
-        />
-        <Route
-          path="/settings"
-          element={
-            <PhasePlaceholder
-              title="Cài đặt"
-              subtitle="Hồ sơ, giao diện, mục tiêu ngày, âm thanh, SRS & AI Key"
-              phaseLabel="Phase 5"
-            />
-          }
-        />
+        <Route path="/results" element={<ResultsPage />} />
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
