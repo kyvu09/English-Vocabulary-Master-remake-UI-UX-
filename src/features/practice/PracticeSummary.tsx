@@ -96,40 +96,40 @@ export function PracticeSummary({ data, onReplay, onBackToConfig }: PracticeSumm
           )}
         </div>
 
-        <CardContent className="p-6 space-y-6">
-          <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-2xl border border-border bg-secondary/40 p-4">
-              <div className="text-xs font-semibold text-muted-foreground">Độ chính xác</div>
-              <div className="mt-1 text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+        <CardContent className="p-4 sm:p-6 space-y-5 sm:space-y-6">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+            <div className="rounded-2xl border border-border bg-secondary/40 p-3 sm:p-4">
+              <div className="text-[11px] sm:text-xs font-semibold text-muted-foreground">Chính xác</div>
+              <div className="mt-1 text-xl sm:text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
                 <NumberTicker value={data.scorePercent} suffix="%" />
               </div>
             </div>
-            <div className="rounded-2xl border border-border bg-secondary/40 p-4">
-              <div className="flex items-center justify-center gap-1 text-xs font-semibold text-muted-foreground">
-                <Flame className="h-3.5 w-3.5 text-primary" /> Điểm tích lũy
+            <div className="rounded-2xl border border-border bg-secondary/40 p-3 sm:p-4">
+              <div className="flex items-center justify-center gap-1 text-[11px] sm:text-xs font-semibold text-muted-foreground">
+                <Flame className="h-3.5 w-3.5 text-primary shrink-0" /> Điểm
               </div>
-              <div className="mt-1 text-2xl font-extrabold tabular-nums text-primary">
+              <div className="mt-1 text-xl sm:text-2xl font-extrabold tabular-nums text-primary">
                 +<NumberTicker value={data.points} suffix="đ" />
               </div>
             </div>
-            <div className="rounded-2xl border border-border bg-secondary/40 p-4">
-              <div className="flex items-center justify-center gap-1 text-xs font-semibold text-muted-foreground">
-                <Zap className="h-3.5 w-3.5 text-amber-500" /> Combo đỉnh
+            <div className="rounded-2xl border border-border bg-secondary/40 p-3 sm:p-4">
+              <div className="flex items-center justify-center gap-1 text-[11px] sm:text-xs font-semibold text-muted-foreground">
+                <Zap className="h-3.5 w-3.5 text-amber-500 shrink-0" /> Combo
               </div>
-              <div className="mt-1 text-2xl font-extrabold tabular-nums text-amber-500">
+              <div className="mt-1 text-xl sm:text-2xl font-extrabold tabular-nums text-amber-500">
                 x<NumberTicker value={data.maxCombo} />
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-2.5">
-            <Button size="lg" onClick={onReplay}>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-2.5">
+            <Button size="lg" onClick={onReplay} className="w-full sm:w-auto">
               <RotateCcw className="h-4 w-4" /> Luyện thêm lượt nữa
             </Button>
-            <Button size="lg" variant="outline" onClick={onBackToConfig}>
+            <Button size="lg" variant="outline" onClick={onBackToConfig} className="w-full sm:w-auto">
               <SlidersHorizontal className="h-4 w-4" /> Đổi chế độ
             </Button>
-            <Button size="lg" variant="ghost" onClick={() => navigate('/dashboard')}>
+            <Button size="lg" variant="ghost" onClick={() => navigate('/dashboard')} className="w-full sm:w-auto">
               Về Trang chủ
             </Button>
           </div>

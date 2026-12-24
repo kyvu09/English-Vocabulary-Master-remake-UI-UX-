@@ -152,7 +152,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#f5f6ff] dark:bg-[#0b0f19] lg:grid lg:grid-cols-12">
+    <div className="relative min-h-[100dvh] w-full overflow-hidden bg-[#f5f6ff] dark:bg-[#0b0f19] lg:grid lg:grid-cols-12">
       {/* LEFT PANEL: Deep Midnight Indigo + Floating Illustration + Curved Edge */}
       <section className="relative hidden lg:col-span-7 lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0b0e2e] via-[#151854] to-[#2e238e] p-12 pr-24 text-white">
         {/* Soft background glows */}
@@ -235,7 +235,7 @@ export function LoginPage() {
       </section>
 
       {/* RIGHT PANEL: Floating Auth Card */}
-      <section className="relative flex min-h-screen flex-col items-center justify-center px-5 py-10 sm:px-8 lg:col-span-5">
+      <section className="relative flex min-h-[100dvh] flex-col items-center justify-center px-4 py-6 sm:px-8 sm:py-10 lg:col-span-5">
         {/* Subtle decorative lavender orbs */}
         <div
           aria-hidden="true"
@@ -247,11 +247,20 @@ export function LoginPage() {
         />
 
         {/* Mobile Brand Header */}
-        <div className="relative z-10 mb-6 flex items-center gap-2.5 lg:hidden">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-extrabold text-white shadow-md">
-            EV
+        <div className="relative z-10 mb-5 flex flex-col items-center gap-2 text-center lg:hidden">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-extrabold text-white shadow-md">
+              EV
+            </div>
+            <div className="text-left">
+              <div className="text-lg font-bold tracking-tight text-foreground leading-tight">
+                EV Master
+              </div>
+              <div className="text-[11px] font-medium text-muted-foreground">
+                Chinh phục từ vựng tiếng Anh mỗi ngày
+              </div>
+            </div>
           </div>
-          <div className="text-lg font-bold tracking-tight text-foreground">EV Master</div>
         </div>
 
         <motion.div
@@ -260,7 +269,7 @@ export function LoginPage() {
           transition={{ duration: 0.28 }}
           className="relative z-10 w-full max-w-[420px]"
         >
-          <div className="rounded-[28px] border border-indigo-100/80 bg-card p-6 sm:p-8 shadow-[0_20px_50px_-18px_rgba(79,70,229,0.18)] dark:border-border dark:shadow-2xl">
+          <div className="rounded-[24px] sm:rounded-[28px] border border-indigo-100/80 bg-card p-5 sm:p-8 shadow-[0_20px_50px_-18px_rgba(79,70,229,0.18)] dark:border-border dark:shadow-2xl">
             {/* Pill Tab Switcher */}
             {mode !== 'forgot' ? (
               <div
@@ -387,7 +396,7 @@ export function LoginPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       disabled={submitting || !firebaseReady}
-                      className="h-11 w-full rounded-full border border-border/80 bg-secondary/50 pl-10 pr-4 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
+                      className="h-11 w-full rounded-full border border-border/80 bg-secondary/50 pl-10 pr-4 text-base sm:text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
                     />
                   </div>
                 </div>
@@ -453,7 +462,7 @@ export function LoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       disabled={submitting || !firebaseReady}
-                      className="h-11 w-full rounded-full border border-border/80 bg-secondary/50 pl-10 pr-11 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
+                      className="h-11 w-full rounded-full border border-border/80 bg-secondary/50 pl-10 pr-11 text-base sm:text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
                     />
                     <button
                       type="button"

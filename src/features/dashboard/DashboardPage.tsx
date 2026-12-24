@@ -162,7 +162,7 @@ export function DashboardPage() {
       />
 
       {/* Quick Actions */}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Thao tác nhanh">
+      <section className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4" aria-label="Thao tác nhanh">
         {[
           {
             title: 'Thêm từ mới',
@@ -197,19 +197,19 @@ export function DashboardPage() {
             key={item.title}
             type="button"
             onClick={() => navigate(item.to)}
-            className="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 hover:border-primary/35 hover:shadow-md cursor-pointer"
+            className="flex items-center gap-2.5 sm:gap-3.5 rounded-2xl border border-border bg-card p-3 sm:p-4 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 hover:border-primary/35 hover:shadow-md cursor-pointer"
           >
             <span
               aria-hidden="true"
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.color}`}
+              className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl ${item.color}`}
             >
-              <item.icon className="h-5 w-5" />
+              <item.icon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-semibold text-foreground truncate">
+              <span className="block text-[13px] sm:text-sm font-semibold text-foreground truncate">
                 {item.title}
               </span>
-              <span className="block text-xs text-muted-foreground truncate">{item.desc}</span>
+              <span className="block text-[11px] sm:text-xs text-muted-foreground truncate">{item.desc}</span>
             </span>
           </button>
         ))}
@@ -277,34 +277,35 @@ export function DashboardPage() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="rounded-xl border border-border bg-secondary/35 p-4">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-4">
+                  <div className="rounded-xl border border-border bg-secondary/35 p-3 sm:p-4">
                     <div className="text-xs font-medium text-muted-foreground">Tổng từ vựng</div>
-                    <div className="mt-1.5 text-2xl font-bold tabular-nums text-foreground">
+                    <div className="mt-1 text-xl sm:text-2xl font-bold tabular-nums text-foreground">
                       <NumberTicker value={words.length} />
                     </div>
                   </div>
-                  <div className="rounded-xl border border-border bg-secondary/35 p-4">
+                  <div className="rounded-xl border border-border bg-secondary/35 p-3 sm:p-4">
                     <div className="text-xs font-medium text-muted-foreground">
                       Đã thuộc ({stats.masteryPct}%)
                     </div>
-                    <div className="mt-1.5 text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                    <div className="mt-1 text-xl sm:text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                       <NumberTicker value={stats.mastered} />
                     </div>
                   </div>
-                  <div className="rounded-xl border border-border bg-secondary/35 p-4">
+                  <div className="rounded-xl border border-border bg-secondary/35 p-3 sm:p-4">
                     <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                      <Clock className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" /> Đến hạn SRS
+                      <Clock className="h-3.5 w-3.5 text-amber-500 shrink-0" aria-hidden="true" />{' '}
+                      <span className="truncate">Đến hạn SRS</span>
                     </div>
-                    <div className="mt-1.5 text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
+                    <div className="mt-1 text-xl sm:text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
                       <NumberTicker value={stats.srsDue} />
                     </div>
                   </div>
-                  <div className="rounded-xl border border-border bg-secondary/35 p-4">
-                    <div className="text-xs font-medium text-muted-foreground">
+                  <div className="rounded-xl border border-border bg-secondary/35 p-3 sm:p-4">
+                    <div className="text-xs font-medium text-muted-foreground truncate">
                       Bài đã làm ({sessions.length} buổi)
                     </div>
-                    <div className="mt-1.5 text-2xl font-bold tabular-nums text-primary">
+                    <div className="mt-1 text-xl sm:text-2xl font-bold tabular-nums text-primary">
                       <NumberTicker value={quizzesCount} />
                     </div>
                   </div>
@@ -412,7 +413,7 @@ export function DashboardPage() {
                           onClick={() =>
                             speakWord(getWordEnglish(word), { audioUrl: word.audioUrl })
                           }
-                          className="text-muted-foreground hover:text-primary cursor-pointer"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-primary cursor-pointer"
                           aria-label={`Nghe ${getWordEnglish(word)}`}
                         >
                           <Volume2 className="h-4 w-4" />
@@ -475,7 +476,7 @@ export function DashboardPage() {
                         <button
                           type="button"
                           onClick={() => speakWord(eng, { audioUrl: w.audioUrl })}
-                          className="text-muted-foreground hover:text-primary cursor-pointer"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-primary cursor-pointer"
                           aria-label={`Nghe ${eng}`}
                         >
                           <Volume2 className="h-4 w-4" />

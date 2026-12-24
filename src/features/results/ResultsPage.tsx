@@ -172,10 +172,10 @@ export function ResultsPage() {
 
       {/* View Filter Tabs */}
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
-        <TabsList>
-          <TabsTrigger value="all">Tất cả</TabsTrigger>
-          <TabsTrigger value="history">Lịch sử bài làm</TabsTrigger>
-          <TabsTrigger value="mastered">Từ đã thuộc</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto">
+          <TabsTrigger value="all" className="text-xs sm:text-sm">Tất cả</TabsTrigger>
+          <TabsTrigger value="history" className="text-xs sm:text-sm">Lịch sử</TabsTrigger>
+          <TabsTrigger value="mastered" className="text-xs sm:text-sm">Đã thuộc</TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -332,56 +332,98 @@ export function ResultsPage() {
                 }
               />
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full border-collapse text-left text-sm">
-                  <thead className="bg-secondary/60 text-xs uppercase tracking-wider text-muted-foreground">
-                    <tr className="border-b border-border">
-                      <th className="px-4 py-3 font-semibold">#</th>
-                      <th className="px-4 py-3 font-semibold">Từ tiếng Anh</th>
-                      <th className="px-4 py-3 font-semibold">Loại từ</th>
-                      <th className="px-4 py-3 font-semibold">Nghĩa</th>
-                      <th className="px-4 py-3 font-semibold">Độ chính xác</th>
-                      <th className="px-4 py-3 font-semibold text-right">Số lượt</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border bg-card">
-                    {masteredWords.map((w, idx) => {
-                      const eng = getWordEnglish(w);
-                      const pos = getPosLabel(w.partOfSpeech);
-                      return (
-                        <tr key={w.id} className="hover:bg-secondary/40 transition-colors">
-                          <td className="px-4 py-3 font-bold text-muted-foreground tabular-nums">
-                            {idx + 1}
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => speakWord(eng, { audioUrl: w.audioUrl })}
-                                className="text-muted-foreground hover:text-primary cursor-pointer"
-                                aria-label={`Nghe ${eng}`}
-                              >
-                                <Volume2 className="h-4 w-4" />
-                              </button>
-                              <span className="font-bold">{eng}</span>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            {pos ? <Badge variant="secondary">{pos}</Badge> : '—'}
-                          </td>
-                          <td className="px-4 py-3">{w.meaning}</td>
-                          <td className="px-4 py-3">
-                            <Badge variant="success">{w.stats?.accuracy || 0}%</Badge>
-                          </td>
-                          <td className="px-4 py-3 text-right font-semibold text-muted-foreground tabular-nums">
-                            {w.stats?.totalAnswered || 0}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <>
+                {/* Desktop table */}
+                <div className="hidden md:block overflow-x-auto rounded-xl border border-border">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead className="bg-secondary/60 text-xs uppercase tracking-wider text-muted-foreground">
+                      <tr className="border-b border-border">
+                        <th className="px-4 py-3 font-semibold">#</th>
+                        <th className="px-4 py-3 font-semibold">Từ tiếng Anh</th>
+                        <th className="px-4 py-3 font-semibold">Loại từ</th>
+                        <th className="px-4 py-3 font-semibold">Nghĩa</th>
+                        <th className="px-4 py-3 font-semibold">Độ chính xác</th>
+                        <th className="px-4 py-3 font-semibold text-right">Số lượt</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border bg-card">
+                      {masteredWords.map((w, idx) => {
+                        const eng = getWordEnglish(w);
+                        const pos = getPosLabel(w.partOfSpeech);
+                        return (
+                          <tr key={w.id} className="hover:bg-secondary/40 transition-colors">
+                            <td className="px-4 py-3 font-bold text-muted-foreground tabular-nums">
+                              {idx + 1}
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => speakWord(eng, { audioUrl: w.audioUrl })}
+                                  className="text-muted-foreground hover:text-primary cursor-pointer"
+                                  aria-label={`Nghe ${eng}`}
+                                >
+                                  <Volume2 className="h-4 w-4" />
+                                </button>
+                                <span className="font-bold">{eng}</span>
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              {pos ? <Badge variant="secondary">{pos}</Badge> : '—'}
+                            </td>
+                            <td className="px-4 py-3">{w.meaning}</td>
+                            <td className="px-4 py-3">
+                              <Badge variant="success">{w.stats?.accuracy || 0}%</Badge>
+                            </td>
+                            <td className="px-4 py-3 text-right font-semibold text-muted-foreground tabular-nums">
+                              {w.stats?.totalAnswered || 0}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile cards */}
+                <div className="grid gap-2.5 md:hidden">
+                  {masteredWords.map((w, idx) => {
+                    const eng = getWordEnglish(w);
+                    const pos = getPosLabel(w.partOfSpeech);
+                    return (
+                      <div
+                        key={w.id}
+                        className="rounded-xl border border-border bg-card p-3.5 space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-xs font-bold text-muted-foreground tabular-nums">
+                              #{idx + 1}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => speakWord(eng, { audioUrl: w.audioUrl })}
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-primary cursor-pointer"
+                              aria-label={`Nghe ${eng}`}
+                            >
+                              <Volume2 className="h-4 w-4" />
+                            </button>
+                            <span className="font-bold text-foreground truncate">{eng}</span>
+                          </div>
+                          <Badge variant="success" className="shrink-0 tabular-nums">
+                            {w.stats?.accuracy || 0}%
+                          </Badge>
+                        </div>
+                        <div className="text-sm text-foreground">{w.meaning}</div>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5">
+                          <span>{pos ? <Badge variant="secondary">{pos}</Badge> : '—'}</span>
+                          <span className="tabular-nums">{w.stats?.totalAnswered || 0} lượt ôn</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </CardContent>
         </Card>

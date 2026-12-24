@@ -89,6 +89,12 @@ export function VocabularyPage() {
   const [editingWord, setEditingWord] = useState<VocabularyWord | null>(null);
   const [deletingWord, setDeletingWord] = useState<VocabularyWord | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [mobileLimit, setMobileLimit] = useState(30);
+
+  // Reset mobile pagination when filters or sort change
+  useEffect(() => {
+    setMobileLimit(30);
+  }, [searchQuery, sessionFilter, posFilter, cefrFilter, statusFilter, sortBy]);
 
   useEffect(() => {
     const action = searchParams.get('action');
@@ -306,8 +312,8 @@ export function VocabularyPage() {
         }
       />
 
-      {/* Clean KPI Filter Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      {/* Clean KPI Filter Cards — horizontal scroll strip on mobile, grid on sm+ */}
+      <div className="flex overflow-x-auto no-scrollbar gap-2.5 pb-1 -mx-1 px-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 lg:grid-cols-5 sm:gap-3 sm:overflow-visible">
         {kpiCards.map((item) => {
           const active = statusFilter === item.key;
           return (
@@ -317,7 +323,7 @@ export function VocabularyPage() {
               onClick={() => setStatusFilter(item.key)}
               aria-pressed={active}
               className={cn(
-                'flex items-center gap-3 rounded-2xl border p-4 text-left transition-all duration-150 cursor-pointer',
+                'flex min-w-[136px] shrink-0 sm:min-w-0 items-center gap-2.5 sm:gap-3 rounded-2xl border p-3 sm:p-4 text-left transition-all duration-150 cursor-pointer',
                 active
                   ? 'border-primary/50 bg-primary/[0.05] shadow-[0_1px_2px_rgba(79,70,229,0.08)] ring-1 ring-primary/20'
                   : 'border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-primary/25 hover:bg-secondary/40'
@@ -326,17 +332,17 @@ export function VocabularyPage() {
               <div
                 aria-hidden="true"
                 className={cn(
-                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+                  'flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl',
                   item.iconBg
                 )}
               >
-                <item.icon className="h-4.5 w-4.5" />
+                <item.icon className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
               </div>
               <div className="min-w-0">
-                <div className="text-xl font-bold tabular-nums leading-tight text-foreground">
+                <div className="text-lg sm:text-xl font-bold tabular-nums leading-tight text-foreground">
                   {item.value}
                 </div>
-                <div className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
+                <div className="mt-0.5 truncate text-[11px] sm:text-xs font-medium text-muted-foreground">
                   {item.label}
                 </div>
               </div>
@@ -346,8 +352,8 @@ export function VocabularyPage() {
       </div>
 
       {/* CEFR Level Filter Strip (A1 -> C2 + Unclassified) */}
-      <Card className="p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <Card className="p-3.5 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-3">
           <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Trình độ CEFR (A1 → C2)
           </div>
@@ -361,13 +367,17 @@ export function VocabularyPage() {
             </button>
           )}
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc theo cấp độ CEFR">
+        <div
+          className="flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-0.5 -mx-1 px-1 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap sm:overflow-visible"
+          role="group"
+          aria-label="Lọc theo cấp độ CEFR"
+        >
           <button
             type="button"
             onClick={() => setCefrFilter('all')}
             aria-pressed={cefrFilter === 'all'}
             className={cn(
-              'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+              'inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
               cefrFilter === 'all'
                 ? 'border-primary bg-primary text-primary-foreground shadow-2xs'
                 : 'border-border bg-background text-foreground hover:bg-secondary/70'
@@ -388,7 +398,7 @@ export function VocabularyPage() {
                 onClick={() => setCefrFilter(active ? 'all' : lvl)}
                 aria-pressed={active}
                 className={cn(
-                  'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+                  'inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
                   active
                     ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/25'
                     : 'border-border bg-background text-foreground hover:bg-secondary/70'
@@ -412,7 +422,7 @@ export function VocabularyPage() {
             onClick={() => setCefrFilter(cefrFilter === 'UNKNOWN' ? 'all' : 'UNKNOWN')}
             aria-pressed={cefrFilter === 'UNKNOWN'}
             className={cn(
-              'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+              'inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
               cefrFilter === 'UNKNOWN'
                 ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/25'
                 : 'border-border bg-background text-muted-foreground hover:bg-secondary/70 hover:text-foreground'
@@ -426,9 +436,9 @@ export function VocabularyPage() {
 
       {/* Main Table Card */}
       <Card>
-        <CardContent className="p-4 sm:p-6 space-y-4">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-            <div className="relative md:col-span-5">
+        <CardContent className="p-3.5 sm:p-6 space-y-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-12">
+            <div className="relative col-span-2 md:col-span-5">
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
@@ -442,7 +452,7 @@ export function VocabularyPage() {
               />
             </div>
 
-            <div className="md:col-span-3">
+            <div className="col-span-2 md:col-span-3">
               <Select value={sessionFilter} onValueChange={setSessionFilter}>
                 <SelectTrigger className="rounded-xl">
                   <SelectValue placeholder="Tất cả buổi học" />
@@ -458,7 +468,7 @@ export function VocabularyPage() {
               </Select>
             </div>
 
-            <div className="md:col-span-2">
+            <div className="col-span-1 md:col-span-2">
               <Select value={posFilter} onValueChange={setPosFilter}>
                 <SelectTrigger className="rounded-xl">
                   <SelectValue placeholder="Loại từ" />
@@ -474,7 +484,7 @@ export function VocabularyPage() {
               </Select>
             </div>
 
-            <div className="md:col-span-2">
+            <div className="col-span-1 md:col-span-2">
               <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortBy)}>
                 <SelectTrigger className="rounded-xl">
                   <SelectValue />
@@ -558,8 +568,8 @@ export function VocabularyPage() {
                 onDelete={(w) => setDeletingWord(w)}
               />
 
-              <div className="grid gap-3 md:hidden">
-                {filteredWords.map((w) => {
+              <div className="grid gap-2.5 md:hidden">
+                {filteredWords.slice(0, mobileLimit).map((w) => {
                   const eng = getWordEnglish(w);
                   const posLabel = getPosLabel(w.partOfSpeech);
                   const cat = getWordStatusCategory(w);
@@ -568,11 +578,11 @@ export function VocabularyPage() {
                   return (
                     <article
                       key={w.id}
-                      className="rounded-xl border border-border bg-card p-4 space-y-2.5"
+                      className="rounded-xl border border-border bg-card p-3.5 space-y-2"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="text-base font-semibold text-foreground truncate">
+                          <div className="text-[15px] font-semibold text-foreground break-words">
                             {eng}
                           </div>
                           {w.phonetic && (
@@ -581,7 +591,7 @@ export function VocabularyPage() {
                             </div>
                           )}
                         </div>
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="flex items-center gap-0.5 shrink-0">
                           <Button
                             variant="ghost"
                             size="icon"
@@ -615,9 +625,9 @@ export function VocabularyPage() {
                         </div>
                       </div>
 
-                      <div className="text-sm text-foreground">{w.meaning}</div>
+                      <div className="text-sm text-foreground leading-snug">{w.meaning}</div>
 
-                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                         <CefrBadge level={w.cefrLevel} showTooltip={false} />
                         {posLabel && <Badge variant="secondary">{posLabel}</Badge>}
                         {w.sessionName && <Badge variant="outline">{w.sessionName}</Badge>}
@@ -641,6 +651,17 @@ export function VocabularyPage() {
                     </article>
                   );
                 })}
+
+                {filteredWords.length > mobileLimit && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full mt-1"
+                    onClick={() => setMobileLimit((n) => n + 30)}
+                  >
+                    Xem thêm từ (còn {filteredWords.length - mobileLimit} từ)
+                  </Button>
+                )}
               </div>
             </>
           )}

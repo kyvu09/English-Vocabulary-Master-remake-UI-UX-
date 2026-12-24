@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { CalendarDays, Flame, Trophy } from 'lucide-react';
 import { buildActivityHeatmap, type HeatmapLevel } from './heatmapUtils';
 import { cn } from '@/lib/utils/cn';
@@ -21,10 +21,19 @@ const LEVEL_STYLES: Record<HeatmapLevel, string> = {
 const ROW_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
 export function ActivityHeatmap({ dailyActivity, weeks = 26 }: ActivityHeatmapProps) {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const summary = useMemo(
     () => buildActivityHeatmap(dailyActivity, weeks),
     [dailyActivity, weeks]
   );
+
+  // Scroll to the rightmost (most recent) weeks on mobile/narrow viewports
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el && el.scrollWidth > el.clientWidth) {
+      el.scrollLeft = el.scrollWidth;
+    }
+  }, [summary.columns.length]);
 
   return (
     <Card>
@@ -54,7 +63,7 @@ export function ActivityHeatmap({ dailyActivity, weeks = 26 }: ActivityHeatmapPr
       </CardHeader>
 
       <CardContent className="space-y-3">
-        <div className="overflow-x-auto pb-2">
+        <div ref={scrollRef} className="overflow-x-auto pb-2 -mx-1 px-1">
           <div className="inline-flex flex-col gap-1.5 min-w-max">
             {/* Month labels row */}
             <div className="flex items-center gap-1 pl-8">

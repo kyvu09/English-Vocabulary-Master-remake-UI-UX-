@@ -136,13 +136,13 @@ export function PracticeModeSelector({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-2 pb-0.5 -mx-1 px-1 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap sm:overflow-visible">
           <button
             type="button"
             onClick={() => onChangeConfig({ ...config, source: 'all', cefrLevels: [] })}
             aria-pressed={!isCefrSource}
             className={cn(
-              'inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+              'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
               !isCefrSource
                 ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-border bg-background text-foreground hover:bg-secondary/70'
@@ -163,7 +163,7 @@ export function PracticeModeSelector({
                 onClick={() => handleToggleQuickCefr(lvl)}
                 aria-pressed={active}
                 className={cn(
-                  'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+                  'inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
                   active
                     ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/25'
                     : 'border-border bg-background text-foreground hover:bg-secondary/70'
@@ -196,7 +196,7 @@ export function PracticeModeSelector({
                 aria-pressed={grpActive}
                 onClick={() => handleApplyGroup(grp.levels, grp.order)}
                 className={cn(
-                  'inline-flex h-9 items-center rounded-xl border px-3 text-xs font-medium transition-colors cursor-pointer',
+                  'inline-flex h-9 shrink-0 items-center rounded-xl border px-3 text-xs font-medium transition-colors cursor-pointer',
                   grpActive
                     ? 'border-primary bg-primary/10 text-primary font-semibold'
                     : 'border-border bg-secondary/40 text-muted-foreground hover:border-primary/35 hover:text-foreground'
@@ -242,7 +242,7 @@ export function PracticeModeSelector({
               transition={{ delay: idx * 0.03, duration: 0.2 }}
               onClick={() => onSelectMode(m.value)}
               className={cn(
-                'group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 cursor-pointer',
+                'group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-4 sm:p-5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 cursor-pointer',
                 disabled
                   ? 'opacity-50 cursor-not-allowed'
                   : 'hover:border-primary/45 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -458,8 +458,9 @@ export function PracticeConfig({
                   { key: 'cefr', label: 'Theo CEFR', icon: GraduationCap },
                   { key: 'session', label: 'Theo buổi học', icon: CheckCircle2 }
                 ] as Array<{ key: PracticeSource; label: string; icon: typeof Layers }>
-              ).map((src) => {
+              ).map((src, idx, arr) => {
                 const active = config.source === src.key;
+                const isLastOdd = idx === arr.length - 1 && arr.length % 2 === 1;
                 return (
                   <button
                     key={src.key}
@@ -473,6 +474,7 @@ export function PracticeConfig({
                     }}
                     className={cn(
                       'flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer',
+                      isLastOdd && 'col-span-2 sm:col-span-1',
                       active
                         ? 'border-primary bg-primary/10 text-primary'
                         : 'border-border bg-background text-muted-foreground hover:text-foreground hover:bg-secondary/50'
@@ -687,7 +689,7 @@ export function PracticeConfig({
                   </button>
                 )}
 
-                <div className="flex items-center gap-2 ml-auto sm:ml-1">
+                <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-1 pt-1 sm:pt-0">
                   <Input
                     id="practice-custom-count"
                     type="number"
@@ -699,7 +701,7 @@ export function PracticeConfig({
                     onBlur={handleCountInputBlur}
                     placeholder="Tự nhập..."
                     disabled={maxAvailable === 0}
-                    className="h-9 w-28 rounded-xl text-center font-mono text-sm font-semibold tabular-nums"
+                    className="h-9 flex-1 sm:flex-none sm:w-28 rounded-xl text-center font-mono text-base sm:text-sm font-semibold tabular-nums"
                   />
                   <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
                     / {maxAvailable} từ
@@ -777,15 +779,15 @@ export function PracticeConfig({
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" onClick={onBack}>
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2">
+              <Button variant="ghost" onClick={onBack} className="w-full sm:w-auto">
                 Quay lại
               </Button>
               <Button
                 size="lg"
                 disabled={notEnoughWords || loading}
                 onClick={onStart}
-                className="sm:min-w-[190px]"
+                className="w-full sm:w-auto sm:min-w-[190px]"
               >
                 <Play className="h-4 w-4" aria-hidden="true" /> Bắt đầu luyện tập
               </Button>

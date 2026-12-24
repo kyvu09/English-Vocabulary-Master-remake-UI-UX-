@@ -213,7 +213,7 @@ export function WordFormDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="word-english">Từ tiếng Anh *</Label>
-            <div className="flex gap-2">
+            <div className="flex gap-1.5 sm:gap-2">
               <Input
                 id="word-english"
                 placeholder="Ví dụ: resilient, look forward to..."
@@ -234,19 +234,20 @@ export function WordFormDialog({
                 variant="outline"
                 onClick={handleLookup}
                 disabled={lookingUp}
-                className="shrink-0"
+                className="shrink-0 px-2.5 sm:px-4"
               >
                 {lookingUp ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Search className="h-4 w-4" />
                 )}
-                Tra nhanh
+                <span className="hidden xs:inline sm:inline">Tra nhanh</span>
               </Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
+                className="shrink-0"
                 onClick={() => speakWord(getValues('english'), { audioUrl })}
                 title="Nghe phát âm"
                 aria-label="Nghe phát âm"

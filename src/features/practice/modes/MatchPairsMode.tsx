@@ -198,7 +198,7 @@ export function MatchPairsMode({ words, onFinish, onExit }: MatchPairsModeProps)
         <Button variant="ghost" size="sm" onClick={onExit}>
           <ArrowLeft className="h-4 w-4" /> Thoát
         </Button>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Badge variant="secondary">
             <Shuffle className="h-3 w-3" /> Bảng {boardIndex + 1}/{boards.length}
           </Badge>
@@ -231,10 +231,10 @@ export function MatchPairsMode({ words, onFinish, onExit }: MatchPairsModeProps)
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-5">
+      <div className="grid grid-cols-2 gap-2 sm:gap-5">
         {/* Left column: English */}
-        <div className="space-y-2.5">
-          <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
+        <div className="space-y-2 sm:space-y-2.5">
+          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
             Tiếng Anh
           </div>
           {leftItems.map((item) => {
@@ -256,7 +256,7 @@ export function MatchPairsMode({ words, onFinish, onExit }: MatchPairsModeProps)
                 }
                 transition={{ duration: 0.22 }}
                 className={cn(
-                  'w-full min-h-[58px] rounded-2xl border p-3.5 text-left text-sm sm:text-base font-bold transition-all cursor-pointer disabled:cursor-default',
+                  'w-full min-h-[52px] sm:min-h-[58px] rounded-xl sm:rounded-2xl border p-2.5 sm:p-3.5 text-left text-[13px] sm:text-base leading-snug break-words font-bold transition-all cursor-pointer disabled:cursor-default',
                   isMatched && 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 line-through',
                   !isMatched && !isSelected && !isWrong && 'border-border bg-card hover:border-primary/60 hover:bg-primary/5',
                   isSelected && 'border-primary bg-primary/12 text-primary ring-2 ring-primary/30',
@@ -270,8 +270,8 @@ export function MatchPairsMode({ words, onFinish, onExit }: MatchPairsModeProps)
         </div>
 
         {/* Right column: Vietnamese */}
-        <div className="space-y-2.5">
-          <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
+        <div className="space-y-2 sm:space-y-2.5">
+          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
             Nghĩa Tiếng Việt
           </div>
           {rightItems.map((item) => {
@@ -293,7 +293,7 @@ export function MatchPairsMode({ words, onFinish, onExit }: MatchPairsModeProps)
                 }
                 transition={{ duration: 0.22 }}
                 className={cn(
-                  'w-full min-h-[58px] rounded-2xl border p-3.5 text-left text-sm sm:text-base font-semibold transition-all cursor-pointer disabled:cursor-default',
+                  'w-full min-h-[52px] sm:min-h-[58px] rounded-xl sm:rounded-2xl border p-2.5 sm:p-3.5 text-left text-[13px] sm:text-base leading-snug break-words font-semibold transition-all cursor-pointer disabled:cursor-default',
                   isMatched && 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 line-through',
                   !isMatched && !isSelected && !isWrong && 'border-border bg-card hover:border-primary/60 hover:bg-primary/5',
                   isSelected && 'border-primary bg-primary/12 text-primary ring-2 ring-primary/30',

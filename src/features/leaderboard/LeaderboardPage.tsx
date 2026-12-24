@@ -148,7 +148,7 @@ export function LeaderboardPage() {
 
       {/* Top Row: Current Rank Emblem (7 cols) + Weekly Stats & Mode Breakdown (5 cols) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-7 flex flex-col justify-between p-6">
+        <Card className="lg:col-span-7 flex flex-col justify-between p-4 sm:p-6">
           <div className="text-center py-4 space-y-3">
             <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
               Cấp bậc hiện tại
@@ -265,15 +265,17 @@ export function LeaderboardPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-4 lg:grid-cols-7">
             {RANKS.map((r, idx) => {
               const isCurrent = idx === currentRankIdx;
               const isPassed = idx < currentRankIdx;
+              const isLast = idx === RANKS.length - 1;
               return (
                 <div
                   key={r.slug}
                   className={cn(
-                    'relative flex flex-col items-center rounded-2xl border p-4 text-center transition-all',
+                    'relative flex flex-col items-center rounded-2xl border p-3.5 sm:p-4 text-center transition-all',
+                    isLast && 'col-span-2 sm:col-span-1',
                     isCurrent && 'shadow-md ring-2',
                     !isCurrent && !isPassed && 'opacity-65 bg-secondary/30'
                   )}

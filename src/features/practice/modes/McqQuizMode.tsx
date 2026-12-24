@@ -243,7 +243,7 @@ export function McqQuizMode({
           <span className={cn('flex items-center gap-1', isDangerTime ? 'text-destructive' : 'text-muted-foreground')}>
             <Clock className="h-3.5 w-3.5" /> {timeLeft.toFixed(1)}s
           </span>
-          <span className="text-muted-foreground">Phím tắt: 1–4 chọn · Space nghe · Enter tiếp</span>
+          <span className="hidden sm:inline text-muted-foreground">Phím tắt: 1–4 chọn · Space nghe · Enter tiếp</span>
         </div>
         <Progress
           value={timerPct}
@@ -259,7 +259,7 @@ export function McqQuizMode({
         transition={{ duration: 0.18 }}
       >
         <Card>
-          <CardContent className="p-6 sm:p-8 space-y-6">
+          <CardContent className="p-4 sm:p-8 space-y-5 sm:space-y-6">
             <div className="flex items-center justify-between">
               <Badge variant="secondary">
                 {q.dir === 'en-vi' ? 'Chọn nghĩa tiếng Việt' : 'Chọn từ tiếng Anh'}
@@ -276,8 +276,8 @@ export function McqQuizMode({
               )}
             </div>
 
-            <div className="py-3 text-center space-y-1.5">
-              <div className="text-3xl sm:text-4xl font-extrabold text-foreground">
+            <div className="py-2 sm:py-3 text-center space-y-1.5">
+              <div className="text-2xl sm:text-4xl font-extrabold text-foreground break-words">
                 {q.dir === 'en-vi' ? english : q.word.meaning}
               </div>
               {q.dir === 'en-vi' && q.word.phonetic && (
@@ -332,7 +332,7 @@ export function McqQuizMode({
                     <span className="text-destructive">Chưa đúng! Mất combo.</span>
                   )}
                 </div>
-                <Button onClick={handleNext}>
+                <Button onClick={handleNext} className="w-full sm:w-auto">
                   {index + 1 >= questions.length ? 'Xem tổng kết' : 'Câu tiếp theo'}{' '}
                   <ArrowRight className="h-4 w-4" />
                 </Button>

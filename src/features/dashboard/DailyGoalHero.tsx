@@ -50,7 +50,7 @@ export function DailyGoalHero({
   const dashOffset = circumference - (percent / 100) * circumference;
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-6 sm:p-8 text-white shadow-sm">
+    <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-5 sm:p-8 text-white shadow-sm">
       {/* Subtle architectural glow */}
       <div
         aria-hidden="true"
@@ -63,23 +63,23 @@ export function DailyGoalHero({
         style={{ background: 'radial-gradient(circle, #34d399, transparent 70%)' }}
       />
 
-      <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-3.5 max-w-xl">
+      <div className="relative z-10 flex flex-col gap-5 sm:gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-3 sm:space-y-3.5 max-w-xl">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-xs font-medium text-indigo-200">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Mục tiêu học tập hôm nay</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+          <h1 className="text-xl sm:text-3xl font-bold tracking-tight leading-tight">
             {getGreeting()}, {firstName}
           </h1>
-          <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed">{message}</p>
+          <p className="text-[13.5px] sm:text-[15px] text-slate-300 leading-relaxed">{message}</p>
 
-          <div className="flex flex-wrap gap-2.5 pt-1">
+          <div className="flex flex-col xs:flex-row sm:flex-row flex-wrap gap-2.5 pt-1">
             {!hasWords ? (
               <Button
                 size="lg"
-                className="bg-white text-slate-900 hover:bg-slate-100"
+                className="w-full sm:w-auto bg-white text-slate-900 hover:bg-slate-100"
                 onClick={() => navigate('/vocabulary?action=add')}
               >
                 <Plus className="h-4 w-4" aria-hidden="true" /> Thêm từ đầu tiên
@@ -87,7 +87,7 @@ export function DailyGoalHero({
             ) : srsDueCount > 0 ? (
               <Button
                 size="lg"
-                className="bg-white text-slate-900 hover:bg-slate-100"
+                className="w-full sm:w-auto bg-white text-slate-900 hover:bg-slate-100"
                 onClick={() => navigate('/practice?mode=srs_flashcard&source=srs_due')}
               >
                 <Clock className="h-4 w-4 text-indigo-600" aria-hidden="true" /> Ôn {srsDueCount}{' '}
@@ -96,7 +96,7 @@ export function DailyGoalHero({
             ) : weakCount > 0 && doneToday === 0 ? (
               <Button
                 size="lg"
-                className="bg-white text-slate-900 hover:bg-slate-100"
+                className="w-full sm:w-auto bg-white text-slate-900 hover:bg-slate-100"
                 onClick={() => navigate('/practice?source=weak')}
               >
                 <Zap className="h-4 w-4 text-amber-500" aria-hidden="true" /> Ôn {weakCount} từ hay sai
@@ -104,7 +104,7 @@ export function DailyGoalHero({
             ) : (
               <Button
                 size="lg"
-                className="bg-white text-slate-900 hover:bg-slate-100"
+                className="w-full sm:w-auto bg-white text-slate-900 hover:bg-slate-100"
                 onClick={() => navigate('/practice')}
               >
                 <Play className="h-4 w-4 text-indigo-600" aria-hidden="true" />{' '}
@@ -115,7 +115,7 @@ export function DailyGoalHero({
             <Button
               size="lg"
               variant="outline"
-              className="border-white/20 bg-white/8 text-white hover:bg-white/15 hover:text-white"
+              className="w-full sm:w-auto border-white/20 bg-white/8 text-white hover:bg-white/15 hover:text-white"
               onClick={() => navigate('/vocabulary?action=add')}
             >
               <Plus className="h-4 w-4" aria-hidden="true" /> Thêm từ mới
@@ -124,9 +124,9 @@ export function DailyGoalHero({
         </div>
 
         {/* SVG Goal Ring */}
-        <div className="flex flex-row sm:flex-col items-center gap-3.5 sm:gap-2 shrink-0">
-          <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-white/[0.04] p-1">
-            <svg className="h-26 w-26 -rotate-90" viewBox="0 0 104 104" aria-hidden="true">
+        <div className="flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-3.5 sm:gap-2 shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 sm:border-0 sm:bg-transparent sm:p-0">
+          <div className="relative flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-full bg-white/[0.04] p-1">
+            <svg className="h-22 w-22 sm:h-26 sm:w-26 -rotate-90" viewBox="0 0 104 104" aria-hidden="true">
               <circle
                 cx="52"
                 cy="52"

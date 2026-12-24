@@ -153,7 +153,7 @@ export function ListeningMode({ words, onFinish, onExit }: ListeningModeProps) {
         transition={{ duration: 0.2 }}
       >
         <Card>
-          <CardContent className="p-6 sm:p-8 space-y-6">
+          <CardContent className="p-4 sm:p-8 space-y-5 sm:space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge variant="purple">
                 <Headphones className="h-3.5 w-3.5" /> Nghe & Gõ chính tả
@@ -214,7 +214,7 @@ export function ListeningMode({ words, onFinish, onExit }: ListeningModeProps) {
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-12 shrink-0"
+                    className="h-12 shrink-0 px-3 sm:px-4"
                     onClick={() => setHintLevel((h) => Math.min(english.length - 1, h + 1))}
                     title="Gợi ý thêm 1 chữ cái"
                   >
@@ -262,7 +262,9 @@ export function ListeningMode({ words, onFinish, onExit }: ListeningModeProps) {
                     <ArrowRight className="h-4 w-4" />
                   </>
                 ) : (
-                  'Kiểm tra (Enter)'
+                  <>
+                    Kiểm tra <span className="hidden sm:inline">(Enter)</span>
+                  </>
                 )}
               </Button>
             </form>

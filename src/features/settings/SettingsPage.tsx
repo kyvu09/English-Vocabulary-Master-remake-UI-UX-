@@ -153,9 +153,9 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <div className="flex flex-wrap gap-2">
-                <Button type="submit" disabled={savingProfile}>
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 pt-2">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+                <Button type="submit" disabled={savingProfile} className="w-full sm:w-auto">
                   <Save className="h-4 w-4" /> Lưu hồ sơ
                 </Button>
                 <Button
@@ -163,11 +163,17 @@ export function SettingsPage() {
                   variant="outline"
                   onClick={handlePasswordReset}
                   disabled={sendingReset}
+                  className="w-full sm:w-auto"
                 >
                   <Mail className="h-4 w-4" /> Gửi email đổi mật khẩu
                 </Button>
               </div>
-              <Button type="button" variant="destructive" onClick={logout}>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={logout}
+                className="w-full sm:w-auto"
+              >
                 <LogOut className="h-4 w-4" /> Đăng xuất
               </Button>
             </div>
@@ -240,7 +246,7 @@ export function SettingsPage() {
         <CardContent className="space-y-5">
           <div className="space-y-2">
             <Label>Mục tiêu số từ luyện mỗi ngày</Label>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[10, 20, 30, 50].map((goal) => (
                 <button
                   key={goal}
@@ -264,7 +270,7 @@ export function SettingsPage() {
 
           <div className="space-y-2">
             <Label>Số từ mới tối đa đưa vào hàng đợi SRS mỗi phiên</Label>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[10, 20, 30, 50].map((lim) => (
                 <button
                   key={lim}
@@ -398,18 +404,18 @@ export function SettingsPage() {
                   : 'Chưa cấu hình Key'}
             </Badge>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
               <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="password"
                 placeholder="AIzaSy..."
-                className="pl-9 font-mono text-xs"
+                className="pl-9 font-mono text-base sm:text-xs"
                 value={geminiInput}
                 onChange={(e) => setGeminiInput(e.target.value)}
               />
             </div>
-            <Button type="button" onClick={handleSaveGeminiKey}>
+            <Button type="button" onClick={handleSaveGeminiKey} className="w-full sm:w-auto">
               <Check className="h-4 w-4" /> Lưu Key
             </Button>
           </div>

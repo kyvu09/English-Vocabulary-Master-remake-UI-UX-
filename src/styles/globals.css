@@ -137,13 +137,30 @@
   }
   html {
     font-size: 16px;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
   }
   body {
     @apply bg-background text-foreground font-sans leading-relaxed;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
   }
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

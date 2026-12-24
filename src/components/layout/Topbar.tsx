@@ -1,5 +1,6 @@
 import { useNavigate } from '@/lib/navigation';
 import {
+  BarChart3,
   Check,
   Flame,
   Monitor,
@@ -68,9 +69,9 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-card/85 px-4 sm:px-6 lg:px-8 backdrop-blur-md">
+    <header className="sticky top-0 z-30 flex h-14 sm:h-16 items-center justify-between gap-2 sm:gap-3 border-b border-border/80 bg-card/90 px-3 sm:px-6 lg:px-8 backdrop-blur-md">
       {/* Left: Mobile Brand + Cmd+K Search */}
-      <div className="flex items-center gap-3 min-w-0 flex-1">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <button
           type="button"
           onClick={() => navigate('/dashboard')}
@@ -83,11 +84,12 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
         <button
           type="button"
           onClick={onOpenCommand}
-          className="flex h-10 w-full max-w-sm items-center justify-between gap-2 rounded-xl border border-border bg-background/80 px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:bg-background hover:text-foreground cursor-pointer"
+          aria-label="Tìm nhanh từ vựng hoặc trang"
+          className="flex h-9 w-9 sm:h-10 sm:w-full sm:max-w-sm shrink-0 sm:shrink items-center justify-center sm:justify-between gap-2 rounded-xl border border-border bg-background/80 px-0 sm:px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:bg-background hover:text-foreground cursor-pointer"
         >
           <span className="flex items-center gap-2 truncate">
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">Tìm nhanh từ vựng, trang...</span>
+            <span className="hidden sm:inline truncate">Tìm nhanh từ vựng, trang...</span>
           </span>
           <kbd className="hidden sm:inline-flex items-center rounded-md border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
             Ctrl K
@@ -95,15 +97,15 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
         </button>
       </div>
 
-      {/* Right: Streak, Rank, Sound, Theme */}
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      {/* Right: Streak, Rank, Sound, Theme, Mobile shortcuts */}
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         {/* Streak Popover */}
         <Popover>
           <PopoverTrigger asChild>
             <button
               type="button"
               className={cn(
-                'inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold tabular-nums transition-colors cursor-pointer',
+                'inline-flex h-9 items-center gap-1 sm:gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-semibold tabular-nums transition-colors cursor-pointer',
                 streak.active
                   ? 'bg-card'
                   : 'border-border bg-card text-muted-foreground hover:bg-secondary/70 hover:text-foreground'
@@ -126,7 +128,7 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
               <span>{streak.count}</span>
             </button>
           </PopoverTrigger>
-          <PopoverContent className="w-72 space-y-3.5">
+          <PopoverContent align="end" className="w-[min(18rem,calc(100vw-1.5rem))] space-y-3.5">
             <div className="flex items-start gap-2.5">
               <div
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
@@ -177,7 +179,7 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold transition-colors hover:bg-secondary/70 cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 sm:px-3 text-xs font-semibold transition-colors hover:bg-secondary/70 cursor-pointer"
               style={
                 rankThemeEnabled
                   ? {
@@ -197,7 +199,7 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
               <span className="hidden sm:inline text-foreground">{rank.name}</span>
             </button>
           </PopoverTrigger>
-          <PopoverContent className="w-72 space-y-3.5">
+          <PopoverContent align="end" className="w-[min(18rem,calc(100vw-1.5rem))] space-y-3.5">
             <div className="flex items-center gap-3">
               <div
                 className="flex h-10 w-10 items-center justify-center rounded-xl"
@@ -248,10 +250,11 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
           </PopoverContent>
         </Popover>
 
-        {/* Sound FX Toggle */}
+        {/* Sound FX Toggle (desktop/tablet — available in Settings on mobile) */}
         <Button
           variant="ghost"
           size="icon"
+          className="hidden sm:inline-flex"
           onClick={() => {
             setSfxEnabled(!sfxEnabled);
             toast.info(!sfxEnabled ? 'Đã bật hiệu ứng âm thanh' : 'Đã tắt hiệu ứng âm thanh');
@@ -266,6 +269,7 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
         <Button
           variant="ghost"
           size="icon"
+          className="h-9 w-9"
           onClick={handleCycleTheme}
           aria-label="Đổi giao diện sáng/tối"
           title="Đổi giao diện sáng / tối / hệ thống"
@@ -279,13 +283,26 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
           )}
         </Button>
 
+        {/* Mobile Results shortcut (not in 5-tab MobileNav) */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 lg:hidden"
+          onClick={() => navigate('/results')}
+          aria-label="Kết quả học tập"
+          title="Kết quả học tập"
+        >
+          <BarChart3 className="h-[18px] w-[18px]" />
+        </Button>
+
         {/* Mobile Settings shortcut */}
         <Button
           variant="ghost"
           size="icon"
-          className="lg:hidden"
+          className="h-9 w-9 lg:hidden"
           onClick={() => navigate('/settings')}
           aria-label="Cài đặt"
+          title="Cài đặt"
         >
           <Settings className="h-[18px] w-[18px]" />
         </Button>

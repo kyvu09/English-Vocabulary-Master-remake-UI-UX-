@@ -197,8 +197,8 @@ export function AiQuizMode({ words, onFinish, onExit }: AiQuizModeProps) {
         transition={{ duration: 0.2 }}
       >
         <Card>
-          <CardContent className="p-6 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between">
+          <CardContent className="p-4 sm:p-8 space-y-5 sm:space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge variant="default">
                 <Sparkles className="h-3.5 w-3.5" /> AI Context Quiz (CEFR)
               </Badge>
@@ -213,7 +213,7 @@ export function AiQuizMode({ words, onFinish, onExit }: AiQuizModeProps) {
               )}
             </div>
 
-            <div className="rounded-2xl bg-secondary/50 p-5 text-lg sm:text-xl font-bold leading-relaxed text-foreground">
+            <div className="rounded-2xl bg-secondary/50 p-4 sm:p-5 text-base sm:text-xl font-bold leading-relaxed text-foreground">
               {q.question}
             </div>
 
@@ -267,7 +267,7 @@ export function AiQuizMode({ words, onFinish, onExit }: AiQuizModeProps) {
                 </div>
 
                 <div className="flex justify-end">
-                  <Button onClick={handleNext}>
+                  <Button onClick={handleNext} className="w-full sm:w-auto">
                     {index + 1 >= questions.length ? 'Xem tổng kết' : 'Câu tiếp theo'}{' '}
                     <ArrowRight className="h-4 w-4" />
                   </Button>

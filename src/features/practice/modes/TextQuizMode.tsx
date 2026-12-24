@@ -167,8 +167,8 @@ export function TextQuizMode({ words, direction, onFinish, onExit }: TextQuizMod
         transition={{ duration: 0.2 }}
       >
         <Card>
-          <CardContent className="p-6 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between">
+          <CardContent className="p-4 sm:p-8 space-y-5 sm:space-y-6">
+            <div className="flex items-center justify-between gap-2">
               <Badge variant="secondary">
                 {dir === 'en-vi' ? 'Dịch sang Tiếng Việt (EN → VI)' : 'Dịch sang Tiếng Anh (VI → EN)'}
               </Badge>
@@ -185,8 +185,8 @@ export function TextQuizMode({ words, direction, onFinish, onExit }: TextQuizMod
               )}
             </div>
 
-            <div className="py-4 text-center space-y-2">
-              <div className="text-3xl sm:text-4xl font-extrabold text-foreground">
+            <div className="py-2 sm:py-4 text-center space-y-2">
+              <div className="text-2xl sm:text-4xl font-extrabold text-foreground break-words">
                 {dir === 'en-vi' ? english : current.meaning}
               </div>
               {dir === 'en-vi' && current.phonetic && (
@@ -245,7 +245,9 @@ export function TextQuizMode({ words, direction, onFinish, onExit }: TextQuizMod
                     <ArrowRight className="h-4 w-4" />
                   </>
                 ) : (
-                  'Kiểm tra (Enter)'
+                  <>
+                    Kiểm tra <span className="hidden sm:inline">(Enter)</span>
+                  </>
                 )}
               </Button>
             </form>

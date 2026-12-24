@@ -225,7 +225,7 @@ export function SessionsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(idx * 0.03, 0.2), duration: 0.2 }}
               >
-                <Card className="group flex h-full flex-col justify-between p-5 hover:border-primary/35 hover:shadow-md">
+                <Card className="group flex h-full flex-col justify-between p-4 sm:p-5 hover:border-primary/35 hover:shadow-md">
                   <div className="space-y-4">
                     {/* Card Header */}
                     <div className="flex items-start justify-between gap-3">
@@ -249,7 +249,7 @@ export function SessionsPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 shrink-0 text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10"
+                        className="h-9 w-9 shrink-0 text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10"
                         onClick={() => handleRequestDelete(session)}
                         title="Xóa buổi học"
                         aria-label={`Xóa ${session.name}`}
@@ -299,10 +299,10 @@ export function SessionsPage() {
                   </div>
 
                   {/* Card Actions */}
-                  <div className="mt-5 flex items-center gap-2 pt-3 border-t border-border/60">
+                  <div className="mt-4 sm:mt-5 flex items-center gap-2 pt-3 border-t border-border/60">
                     <Button
                       size="sm"
-                      className="flex-1"
+                      className="flex-1 h-10 sm:h-9"
                       disabled={st.total === 0}
                       onClick={() => navigate(`/practice?session=${encodeURIComponent(session.id)}`)}
                     >
@@ -311,7 +311,7 @@ export function SessionsPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="flex-1"
+                      className="flex-1 h-10 sm:h-9"
                       onClick={() =>
                         navigate(`/vocabulary?session=${encodeURIComponent(session.id)}`)
                       }
