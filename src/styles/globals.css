@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #eff6ff;
+  --accent-foreground: #1d4ed8;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #2563eb;
+}
+
+.dark {
+  --background: #090d16;
+  --foreground: #f8fafc;
+  --card: #111827;
+  --card-foreground: #f8fafc;
+  --popover: #111827;
+  --popover-foreground: #f8fafc;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #1e293b;
+  --secondary-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #1e3a8a;
+  --accent-foreground: #dbeafe;
+  --destructive: #f87171;
+  --destructive-foreground: #090d16;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --border: #1f2937;
+  --input: #1f2937;
+  --ring: #3b82f6;
+}
+
+/* 7 Rank-aware accent themes (subtle, toggleable) */
+:root[data-rank-theme="iron"] {
+  --primary: #64748b;
+  --ring: #64748b;
+}
+.dark[data-rank-theme="iron"] {
+  --primary: #94a3b8;
+  --ring: #94a3b8;
+}
+:root[data-rank-theme="titanium"] {
+  --primary: #9333ea;
+  --ring: #9333ea;
+}
+.dark[data-rank-theme="titanium"] {
+  --primary: #c084fc;
+  --ring: #c084fc;
+}
+:root[data-rank-theme="tantalum"] {
+  --primary: #16a34a;
+  --ring: #16a34a;
+}
+.dark[data-rank-theme="tantalum"] {
+  --primary: #4ade80;
+  --ring: #4ade80;
+}
+:root[data-rank-theme="osmium"] {
+  --primary: #2563eb;
+  --ring: #2563eb;
+}
+.dark[data-rank-theme="osmium"] {
+  --primary: #60a5fa;
+  --ring: #60a5fa;
+}
+:root[data-rank-theme="vanadium"] {
+  --primary: #ca8a04;
+  --ring: #ca8a04;
+}
+.dark[data-rank-theme="vanadium"] {
+  --primary: #facc15;
+  --ring: #facc15;
+}
+:root[data-rank-theme="tungsten"] {
+  --primary: #ea580c;
+  --ring: #ea580c;
+}
+.dark[data-rank-theme="tungsten"] {
+  --primary: #fb923c;
+  --ring: #fb923c;
+}
+:root[data-rank-theme="chromium"] {
+  --primary: #dc2626;
+  --ring: #dc2626;
+}
+.dark[data-rank-theme="chromium"] {
+  --primary: #f87171;
+  --ring: #f87171;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}

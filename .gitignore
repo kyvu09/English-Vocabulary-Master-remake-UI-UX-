@@ -1,7 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
 # Sensitive config files (contain real API keys)
 env-config.js
 .env
+.env.*
+!.env.example
 
-# OS files
+# Firebase & temporary folders
+.firebase/
+.tmp-edge-profile/
+
+# OS & editor files
 .DS_Store
 Thumbs.db
+
+implementation_plan.md
