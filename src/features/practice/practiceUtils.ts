@@ -1,6 +1,6 @@
 import { getWordEnglish, getWordStatusCategory } from '@/lib/utils/text';
 import { getSrsQueue } from '@/features/srs/sm2';
-import { getWordCefrLevel } from '@/features/cefr/cefrUtils';
+import { compareCefrAsc, compareCefrDesc, getWordCefrLevel } from '@/features/cefr/cefrUtils';
 import type {
   CefrLevel,
   PracticeDirection,
@@ -10,12 +10,14 @@ import type {
 } from '@/types/models';
 
 export type PracticeSource = 'all' | 'session' | 'weak' | 'srs_due' | 'cefr';
+export type CefrPracticeOrder = 'random' | 'asc' | 'desc';
 
 export interface PracticeConfigOptions {
   mode: PracticeMode;
   source: PracticeSource;
   sessionId: string;
-  cefrLevel: CefrLevel;
+  cefrLevels: CefrLevel[];
+  cefrOrder: CefrPracticeOrder;
   direction: PracticeDirection;
   questionCount: number;
   mcqTimeSec: number;
@@ -98,12 +100,20 @@ export function selectPracticeWords(
   options: {
     source: PracticeSource;
     sessionId?: string;
-    cefrLevel?: CefrLevel;
+    cefrLevels?: CefrLevel[];
+    cefrOrder?: CefrPracticeOrder;
     sessions?: StudySession[];
     maxNewSrs?: number;
   }
 ): VocabularyWord[] {
-  const { source, sessionId, cefrLevel, sessions = [], maxNewSrs = 20 } = options;
+  const {
+    source,
+    sessionId,
+    cefrLevels = [],
+    cefrOrder = 'random',
+    sessions = [],
+    maxNewSrs = 20
+  } = options;
 
   if (source === 'srs_due') {
     const queue = getSrsQueue(allWords, { maxNew: maxNewSrs, includeNew: true });
@@ -114,8 +124,27 @@ export function selectPracticeWords(
     return allWords.filter((w) => getWordStatusCategory(w).key === 'weak');
   }
 
-  if (source === 'cefr' && cefrLevel) {
-    return allWords.filter((w) => getWordCefrLevel(w) === cefrLevel);
+  if (source === 'cefr') {
+    const allowed = new Set<CefrLevel>(cefrLevels);
+    const matched =
+      allowed.size > 0
+        ? allWords.filter((w) => allowed.has(getWordCefrLevel(w)))
+        : allWords;
+
+    if (cefrOrder === 'asc') {
+      // Shuffle first so words within the same CEFR tier vary each session, then sort A1 -> C2
+      return shuffleArray(matched).sort((a, b) => {
+        const diff = compareCefrAsc(a, b);
+        return getWordCefrLevel(a) === getWordCefrLevel(b) ? 0 : diff;
+      });
+    }
+    if (cefrOrder === 'desc') {
+      return shuffleArray(matched).sort((a, b) => {
+        const diff = compareCefrDesc(a, b);
+        return getWordCefrLevel(a) === getWordCefrLevel(b) ? 0 : diff;
+      });
+    }
+    return matched;
   }
 
   if (source === 'session' && sessionId && sessionId !== 'all') {

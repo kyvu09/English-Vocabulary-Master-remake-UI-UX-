@@ -29,6 +29,7 @@ import type {
 import {
   PRACTICE_MODES,
   selectPracticeWords,
+  type CefrPracticeOrder,
   type PracticeConfigOptions,
   type PracticeSource
 } from './practiceUtils';
@@ -54,25 +55,178 @@ const MODE_ICONS: Record<PracticeMode, typeof Sparkles> = {
   ai_quiz: Sparkles
 };
 
+const CEFR_PRESET_GROUPS: Array<{
+  label: string;
+  levels: CefrLevel[];
+  order?: CefrPracticeOrder;
+}> = [
+  { label: 'Cơ bản (A1–A2)', levels: ['A1', 'A2'] },
+  { label: 'Trung cấp (B1–B2)', levels: ['B1', 'B2'] },
+  { label: 'Nâng cao (C1–C2)', levels: ['C1', 'C2'] },
+  { label: 'Tất cả (A1 → C2)', levels: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], order: 'asc' }
+];
+
+function isSameLevelSet(a: CefrLevel[], b: CefrLevel[]): boolean {
+  if (a.length !== b.length) return false;
+  const setA = new Set(a);
+  return b.every((item) => setA.has(item));
+}
+
 interface PracticeModeSelectorProps {
   allWords: VocabularyWord[];
+  config: PracticeConfigOptions;
   activeSourceLabel?: string;
+  onChangeConfig: (next: PracticeConfigOptions) => void;
   onSelectMode: (mode: PracticeMode) => void;
 }
 
 export function PracticeModeSelector({
   allWords,
+  config,
   activeSourceLabel,
+  onChangeConfig,
   onSelectMode
 }: PracticeModeSelectorProps) {
+  const cefrCounts = getCefrCounts(allWords);
+  const classifiedCount = CEFR_ORDERED_LEVELS.reduce((sum, lvl) => sum + cefrCounts[lvl], 0);
+  const isCefrSource = config.source === 'cefr';
+
+  const handleToggleQuickCefr = (level: CefrLevel) => {
+    if (!isCefrSource) {
+      onChangeConfig({ ...config, source: 'cefr', cefrLevels: [level] });
+      return;
+    }
+    const exists = config.cefrLevels.includes(level);
+    const nextLevels = exists
+      ? config.cefrLevels.filter((l) => l !== level)
+      : [...config.cefrLevels, level];
+    if (nextLevels.length === 0) {
+      onChangeConfig({ ...config, source: 'all', cefrLevels: [] });
+    } else {
+      onChangeConfig({ ...config, source: 'cefr', cefrLevels: nextLevels });
+    }
+  };
+
+  const handleApplyGroup = (levels: CefrLevel[], order?: CefrPracticeOrder) => {
+    onChangeConfig({
+      ...config,
+      source: 'cefr',
+      cefrLevels: levels,
+      cefrOrder: order ?? config.cefrOrder
+    });
+  };
+
   return (
-    <div className="space-y-4">
-      {activeSourceLabel && (
-        <div className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/8 px-3.5 py-2 text-xs font-semibold text-primary">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Nguồn đã chọn sẵn: {activeSourceLabel}</span>
+    <div className="space-y-5">
+      {/* Quick CEFR Level Picker right on Step 1 */}
+      <Card className="p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <GraduationCap className="h-4.5 w-4.5 text-primary" aria-hidden="true" />
+            <span>Luyện tập theo cấp bậc CEFR</span>
+          </div>
+          {isCefrSource && (
+            <button
+              type="button"
+              onClick={() => onChangeConfig({ ...config, source: 'all', cefrLevels: [] })}
+              className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+            >
+              Đặt lại: Tất cả từ ({allWords.length})
+            </button>
+          )}
         </div>
-      )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onChangeConfig({ ...config, source: 'all', cefrLevels: [] })}
+            aria-pressed={!isCefrSource}
+            className={cn(
+              'inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+              !isCefrSource
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-background text-foreground hover:bg-secondary/70'
+            )}
+          >
+            <span>Tất cả</span>
+            <span className="font-mono text-[11px] opacity-80 tabular-nums">{allWords.length}</span>
+          </button>
+
+          {CEFR_ORDERED_LEVELS.map((lvl) => {
+            const meta = CEFR_META[lvl];
+            const active = isCefrSource && config.cefrLevels.includes(lvl);
+            return (
+              <button
+                key={lvl}
+                type="button"
+                title={`${lvl} · ${meta.title} — ${meta.desc}`}
+                onClick={() => handleToggleQuickCefr(lvl)}
+                aria-pressed={active}
+                className={cn(
+                  'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+                  active
+                    ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/25'
+                    : 'border-border bg-background text-foreground hover:bg-secondary/70'
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: meta.color }}
+                />
+                <span className="font-mono">{lvl}</span>
+                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                  {cefrCounts[lvl]}
+                </span>
+              </button>
+            );
+          })}
+
+          <div className="hidden sm:block h-5 w-px bg-border mx-1" aria-hidden="true" />
+
+          {CEFR_PRESET_GROUPS.map((grp) => {
+            const grpActive =
+              isCefrSource &&
+              isSameLevelSet(config.cefrLevels, grp.levels) &&
+              (!grp.order || config.cefrOrder === grp.order);
+            return (
+              <button
+                key={grp.label}
+                type="button"
+                aria-pressed={grpActive}
+                onClick={() => handleApplyGroup(grp.levels, grp.order)}
+                className={cn(
+                  'inline-flex h-9 items-center rounded-xl border px-3 text-xs font-medium transition-colors cursor-pointer',
+                  grpActive
+                    ? 'border-primary bg-primary/10 text-primary font-semibold'
+                    : 'border-border bg-secondary/40 text-muted-foreground hover:border-primary/35 hover:text-foreground'
+                )}
+              >
+                {grp.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {classifiedCount === 0 && (
+          <p className="text-xs text-muted-foreground">
+            Chưa có từ nào được gắn cấp bậc CEFR.{' '}
+            <a href="/vocabulary" className="font-semibold text-primary hover:underline">
+              Mở Thư viện từ vựng để phân loại A1–C2 tự động →
+            </a>
+          </p>
+        )}
+
+        {activeSourceLabel && (
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              Đang chọn nguồn: <strong>{activeSourceLabel}</strong> — nhấn vào 1 trong 6 chế độ bên
+              dưới để bắt đầu.
+            </span>
+          </div>
+        )}
+      </Card>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PRACTICE_MODES.map((m, idx) => {
@@ -156,11 +310,15 @@ export function PracticeConfig({
   const srsDueCount = getSrsQueue(allWords, { includeNew: false }).length;
   const weakCount = allWords.filter((w) => getWordStatusCategory(w).key === 'weak').length;
   const cefrCounts = getCefrCounts(allWords);
+  const firstAvailableCefr: CefrLevel =
+    CEFR_ORDERED_LEVELS.find((lvl) => cefrCounts[lvl] > 0) ??
+    (cefrCounts.UNKNOWN > 0 ? 'UNKNOWN' : 'B1');
 
   const eligiblePool = selectPracticeWords(allWords, {
     source: config.source,
     sessionId: config.sessionId,
-    cefrLevel: config.cefrLevel,
+    cefrLevels: config.cefrLevels,
+    cefrOrder: config.cefrOrder,
     sessions
   });
 
@@ -306,7 +464,13 @@ export function PracticeConfig({
                   <button
                     key={src.key}
                     type="button"
-                    onClick={() => update({ source: src.key })}
+                    onClick={() => {
+                      if (src.key === 'cefr' && config.cefrLevels.length === 0) {
+                        update({ source: 'cefr', cefrLevels: [firstAvailableCefr] });
+                      } else {
+                        update({ source: src.key });
+                      }
+                    }}
                     className={cn(
                       'flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all cursor-pointer',
                       active
@@ -323,23 +487,61 @@ export function PracticeConfig({
           </div>
 
           {config.source === 'cefr' && (
-            <div className="space-y-2">
-              <Label>Chọn trình độ CEFR</Label>
+            <div className="space-y-3 rounded-2xl border border-border bg-secondary/25 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Label>Chọn một hoặc nhiều cấp bậc CEFR</Label>
+                <div className="flex flex-wrap gap-1.5">
+                  {CEFR_PRESET_GROUPS.map((grp) => {
+                    const grpActive =
+                      isSameLevelSet(config.cefrLevels, grp.levels) &&
+                      (!grp.order || config.cefrOrder === grp.order);
+                    return (
+                      <button
+                        key={grp.label}
+                        type="button"
+                        aria-pressed={grpActive}
+                        onClick={() =>
+                          update({
+                            cefrLevels: grp.levels,
+                            cefrOrder: grp.order ?? config.cefrOrder
+                          })
+                        }
+                        className={cn(
+                          'rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer',
+                          grpActive
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                        )}
+                      >
+                        {grp.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="flex flex-wrap gap-2">
                 {CEFR_ORDERED_LEVELS.map((lvl) => {
                   const meta = CEFR_META[lvl];
-                  const active = config.cefrLevel === lvl;
+                  const active = config.cefrLevels.includes(lvl);
                   const count = cefrCounts[lvl];
                   return (
                     <button
                       key={lvl}
                       type="button"
-                      onClick={() => update({ cefrLevel: lvl as CefrLevel })}
+                      aria-pressed={active}
+                      onClick={() => {
+                        const exists = config.cefrLevels.includes(lvl);
+                        const next = exists
+                          ? config.cefrLevels.filter((x) => x !== lvl)
+                          : [...config.cefrLevels, lvl];
+                        if (next.length > 0) update({ cefrLevels: next });
+                      }}
                       className={cn(
                         'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
                         active
-                          ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/25'
-                          : 'border-border bg-background text-foreground hover:bg-secondary/70'
+                          ? 'border-primary bg-primary/12 text-primary ring-1 ring-primary/25'
+                          : 'border-border bg-card text-foreground hover:bg-secondary/70'
                       )}
                     >
                       <span
@@ -354,6 +556,60 @@ export function PracticeConfig({
                     </button>
                   );
                 })}
+
+                {cefrCounts.UNKNOWN > 0 && (
+                  <button
+                    type="button"
+                    aria-pressed={config.cefrLevels.includes('UNKNOWN')}
+                    onClick={() => {
+                      const exists = config.cefrLevels.includes('UNKNOWN');
+                      const next = exists
+                        ? config.cefrLevels.filter((x) => x !== 'UNKNOWN')
+                        : [...config.cefrLevels, 'UNKNOWN' as CefrLevel];
+                      if (next.length > 0) update({ cefrLevels: next });
+                    }}
+                    className={cn(
+                      'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+                      config.cefrLevels.includes('UNKNOWN')
+                        ? 'border-primary bg-primary/12 text-primary ring-1 ring-primary/25'
+                        : 'border-border bg-card text-muted-foreground hover:bg-secondary/70 hover:text-foreground'
+                    )}
+                  >
+                    <span>Chưa phân loại</span>
+                    <span className="font-mono text-[11px] tabular-nums">
+                      ({cefrCounts.UNKNOWN})
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Thứ tự xuất hiện câu hỏi
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { key: 'random', label: 'Ngẫu nhiên' },
+                      { key: 'asc', label: 'Dễ → Khó (A1 → C2)' },
+                      { key: 'desc', label: 'Khó → Dễ (C2 → A1)' }
+                    ] as Array<{ key: CefrPracticeOrder; label: string }>
+                  ).map((ord) => (
+                    <button
+                      key={ord.key}
+                      type="button"
+                      onClick={() => update({ cefrOrder: ord.key })}
+                      className={cn(
+                        'rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer',
+                        config.cefrOrder === ord.key
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                      )}
+                    >
+                      {ord.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}

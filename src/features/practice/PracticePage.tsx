@@ -66,7 +66,8 @@ export function PracticePage() {
     mode: hasValidModeParam && initialModeParam ? initialModeParam : readLastMode(),
     source: 'all',
     sessionId: 'all',
-    cefrLevel: 'B1',
+    cefrLevels: ['B1'],
+    cefrOrder: 'random',
     direction: 'en-vi',
     questionCount: 10,
     mcqTimeSec: 12
@@ -77,7 +78,7 @@ export function PracticePage() {
     const modeParam = searchParams.get('mode') as PracticeMode | null;
     const sourceParam = searchParams.get('source') as PracticeSource | null;
     const sessionParam = searchParams.get('session');
-    const cefrParam = searchParams.get('cefr') as CefrLevel | null;
+    const cefrParam = searchParams.get('cefr');
 
     setConfig((prev) => {
       const next = { ...prev };
@@ -91,9 +92,15 @@ export function PracticePage() {
         next.source = 'session';
         next.sessionId = sessionParam;
       }
-      if (cefrParam && (ALL_CEFR_LEVELS as readonly string[]).includes(cefrParam)) {
-        next.source = 'cefr';
-        next.cefrLevel = cefrParam;
+      if (cefrParam) {
+        const parsed = cefrParam
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter((s): s is CefrLevel => (ALL_CEFR_LEVELS as readonly string[]).includes(s));
+        if (parsed.length > 0) {
+          next.source = 'cefr';
+          next.cefrLevels = parsed;
+        }
       }
       return next;
     });
@@ -106,13 +113,22 @@ export function PracticePage() {
   const activeSourceLabel = useMemo(() => {
     if (config.source === 'weak') return 'Từ hay làm sai';
     if (config.source === 'srs_due') return 'Từ đến hạn SRS';
-    if (config.source === 'cefr') return `Trình độ CEFR ${config.cefrLevel}`;
+    if (config.source === 'cefr') {
+      const lvls = config.cefrLevels.map((l) => (l === 'UNKNOWN' ? 'Chưa phân loại' : l)).join(', ');
+      const orderNote =
+        config.cefrOrder === 'asc'
+          ? ' · A1 → C2'
+          : config.cefrOrder === 'desc'
+            ? ' · C2 → A1'
+            : '';
+      return `Trình độ CEFR (${lvls || 'Tất cả'}${orderNote})`;
+    }
     if (config.source === 'session' && config.sessionId !== 'all') {
       const found = sessions.find((s) => s.id === config.sessionId);
       return found ? `Buổi "${found.name}"` : undefined;
     }
     return undefined;
-  }, [config.source, config.sessionId, config.cefrLevel, sessions]);
+  }, [config.source, config.sessionId, config.cefrLevels, config.cefrOrder, sessions]);
 
   const handleSelectMode = (mode: PracticeMode) => {
     const srsDueCount = getSrsQueue(words, { includeNew: false }).length;
@@ -133,12 +149,15 @@ export function PracticePage() {
     const pool = selectPracticeWords(words, {
       source: config.source,
       sessionId: config.sessionId,
-      cefrLevel: config.cefrLevel,
+      cefrLevels: config.cefrLevels,
+      cefrOrder: config.cefrOrder,
       sessions,
       maxNewSrs: srsDailyNewLimit
     });
 
-    const preserveOrder = config.source === 'srs_due';
+    const preserveOrder =
+      config.source === 'srs_due' ||
+      (config.source === 'cefr' && config.cefrOrder !== 'random');
     const batch = buildWordBatch(pool, config.questionCount, preserveOrder);
     if (batch.length === 0) {
       toast.warning('Không có từ phù hợp để luyện tập.');
@@ -270,7 +289,9 @@ export function PracticePage() {
           />
           <PracticeModeSelector
             allWords={words}
+            config={config}
             activeSourceLabel={activeSourceLabel}
+            onChangeConfig={setConfig}
             onSelectMode={handleSelectMode}
           />
         </>
