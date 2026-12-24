@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Edit3,
+  GraduationCap,
   Headphones,
   Layers,
   ListChecks,
@@ -17,7 +18,9 @@ import {
 import { cn } from '@/lib/utils/cn';
 import { getWordStatusCategory } from '@/lib/utils/text';
 import { getSrsQueue } from '@/features/srs/sm2';
+import { CEFR_META, CEFR_ORDERED_LEVELS, getCefrCounts } from '@/features/cefr/cefrUtils';
 import type {
+  CefrLevel,
   PracticeDirection,
   PracticeMode,
   StudySession,
@@ -152,10 +155,12 @@ export function PracticeConfig({
 }: PracticeConfigProps) {
   const srsDueCount = getSrsQueue(allWords, { includeNew: false }).length;
   const weakCount = allWords.filter((w) => getWordStatusCategory(w).key === 'weak').length;
+  const cefrCounts = getCefrCounts(allWords);
 
   const eligiblePool = selectPracticeWords(allWords, {
     source: config.source,
     sessionId: config.sessionId,
+    cefrLevel: config.cefrLevel,
     sessions
   });
 
@@ -286,12 +291,13 @@ export function PracticeConfig({
           {/* Source Selector */}
           <div className="space-y-2.5">
             <Label>Nguồn từ vựng</Label>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
               {(
                 [
                   { key: 'all', label: `Tất cả (${allWords.length})`, icon: Layers },
                   { key: 'srs_due', label: `Đến hạn SRS (${srsDueCount})`, icon: Clock },
                   { key: 'weak', label: `Hay làm sai (${weakCount})`, icon: Zap },
+                  { key: 'cefr', label: 'Theo CEFR', icon: GraduationCap },
                   { key: 'session', label: 'Theo buổi học', icon: CheckCircle2 }
                 ] as Array<{ key: PracticeSource; label: string; icon: typeof Layers }>
               ).map((src) => {
@@ -315,6 +321,42 @@ export function PracticeConfig({
               })}
             </div>
           </div>
+
+          {config.source === 'cefr' && (
+            <div className="space-y-2">
+              <Label>Chọn trình độ CEFR</Label>
+              <div className="flex flex-wrap gap-2">
+                {CEFR_ORDERED_LEVELS.map((lvl) => {
+                  const meta = CEFR_META[lvl];
+                  const active = config.cefrLevel === lvl;
+                  const count = cefrCounts[lvl];
+                  return (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => update({ cefrLevel: lvl as CefrLevel })}
+                      className={cn(
+                        'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer',
+                        active
+                          ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/25'
+                          : 'border-border bg-background text-foreground hover:bg-secondary/70'
+                      )}
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: meta.color }}
+                        aria-hidden="true"
+                      />
+                      <span className="font-mono">{lvl}</span>
+                      <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                        ({count})
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {config.source === 'session' && (
             <div className="space-y-2">

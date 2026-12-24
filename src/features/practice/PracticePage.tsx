@@ -7,6 +7,8 @@ import { useVocabulary } from '@/features/vocabulary/useVocabulary';
 import { useSessions } from '@/features/sessions/useSessions';
 import { useSettingsStore } from '@/features/settings/settingsStore';
 import { getSrsQueue } from '@/features/srs/sm2';
+import { ALL_CEFR_LEVELS } from '@/features/cefr/cefrUtils';
+import type { CefrLevel, PracticeDirection, PracticeMode, VocabularyWord } from '@/types/models';
 import {
   buildWordBatch,
   PRACTICE_MODES,
@@ -24,7 +26,6 @@ import { ListeningMode } from './modes/ListeningMode';
 import { MatchPairsMode } from './modes/MatchPairsMode';
 import { AiQuizMode } from './modes/AiQuizMode';
 import { stopSpeaking } from '@/lib/audio/speech';
-import type { PracticeDirection, PracticeMode, VocabularyWord } from '@/types/models';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -65,28 +66,34 @@ export function PracticePage() {
     mode: hasValidModeParam && initialModeParam ? initialModeParam : readLastMode(),
     source: 'all',
     sessionId: 'all',
+    cefrLevel: 'B1',
     direction: 'en-vi',
     questionCount: 10,
     mcqTimeSec: 12
   });
 
-  // Apply URL query parameters (?mode=...&source=...&session=...)
+  // Apply URL query parameters (?mode=...&source=...&session=...&cefr=...)
   useEffect(() => {
     const modeParam = searchParams.get('mode') as PracticeMode | null;
     const sourceParam = searchParams.get('source') as PracticeSource | null;
     const sessionParam = searchParams.get('session');
+    const cefrParam = searchParams.get('cefr') as CefrLevel | null;
 
     setConfig((prev) => {
       const next = { ...prev };
       if (modeParam && PRACTICE_MODES.some((m) => m.value === modeParam)) {
         next.mode = modeParam;
       }
-      if (sourceParam && ['all', 'session', 'weak', 'srs_due'].includes(sourceParam)) {
+      if (sourceParam && ['all', 'session', 'weak', 'srs_due', 'cefr'].includes(sourceParam)) {
         next.source = sourceParam;
       }
       if (sessionParam) {
         next.source = 'session';
         next.sessionId = sessionParam;
+      }
+      if (cefrParam && (ALL_CEFR_LEVELS as readonly string[]).includes(cefrParam)) {
+        next.source = 'cefr';
+        next.cefrLevel = cefrParam;
       }
       return next;
     });
@@ -99,12 +106,13 @@ export function PracticePage() {
   const activeSourceLabel = useMemo(() => {
     if (config.source === 'weak') return 'Từ hay làm sai';
     if (config.source === 'srs_due') return 'Từ đến hạn SRS';
+    if (config.source === 'cefr') return `Trình độ CEFR ${config.cefrLevel}`;
     if (config.source === 'session' && config.sessionId !== 'all') {
       const found = sessions.find((s) => s.id === config.sessionId);
       return found ? `Buổi "${found.name}"` : undefined;
     }
     return undefined;
-  }, [config.source, config.sessionId, sessions]);
+  }, [config.source, config.sessionId, config.cefrLevel, sessions]);
 
   const handleSelectMode = (mode: PracticeMode) => {
     const srsDueCount = getSrsQueue(words, { includeNew: false }).length;
@@ -125,6 +133,7 @@ export function PracticePage() {
     const pool = selectPracticeWords(words, {
       source: config.source,
       sessionId: config.sessionId,
+      cefrLevel: config.cefrLevel,
       sessions,
       maxNewSrs: srsDailyNewLimit
     });

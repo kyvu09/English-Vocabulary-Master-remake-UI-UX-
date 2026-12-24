@@ -27,6 +27,7 @@ import { formatDateVN, getDayKey, toMillis } from '@/lib/utils/date';
 import { DailyGoalHero } from './DailyGoalHero';
 import { ActivityHeatmap } from './ActivityHeatmap';
 import { WeeklyChart } from './WeeklyChart';
+import { CefrDistributionCard } from './CefrDistributionCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -370,7 +371,8 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      {/* Row 2: Activity Heatmap */}
+      {/* Row 2: CEFR Vocabulary Profile + Activity Heatmap */}
+      <CefrDistributionCard words={words} />
       <ActivityHeatmap dailyActivity={dailyActivity} weeks={26} />
 
       {/* Row 3: 7-day Recharts + Weak Words */}

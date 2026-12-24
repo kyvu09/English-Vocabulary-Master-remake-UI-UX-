@@ -1,18 +1,21 @@
 import { getWordEnglish, getWordStatusCategory } from '@/lib/utils/text';
 import { getSrsQueue } from '@/features/srs/sm2';
+import { getWordCefrLevel } from '@/features/cefr/cefrUtils';
 import type {
+  CefrLevel,
   PracticeDirection,
   PracticeMode,
   StudySession,
   VocabularyWord
 } from '@/types/models';
 
-export type PracticeSource = 'all' | 'session' | 'weak' | 'srs_due';
+export type PracticeSource = 'all' | 'session' | 'weak' | 'srs_due' | 'cefr';
 
 export interface PracticeConfigOptions {
   mode: PracticeMode;
   source: PracticeSource;
   sessionId: string;
+  cefrLevel: CefrLevel;
   direction: PracticeDirection;
   questionCount: number;
   mcqTimeSec: number;
@@ -95,11 +98,12 @@ export function selectPracticeWords(
   options: {
     source: PracticeSource;
     sessionId?: string;
+    cefrLevel?: CefrLevel;
     sessions?: StudySession[];
     maxNewSrs?: number;
   }
 ): VocabularyWord[] {
-  const { source, sessionId, sessions = [], maxNewSrs = 20 } = options;
+  const { source, sessionId, cefrLevel, sessions = [], maxNewSrs = 20 } = options;
 
   if (source === 'srs_due') {
     const queue = getSrsQueue(allWords, { maxNew: maxNewSrs, includeNew: true });
@@ -108,6 +112,10 @@ export function selectPracticeWords(
 
   if (source === 'weak') {
     return allWords.filter((w) => getWordStatusCategory(w).key === 'weak');
+  }
+
+  if (source === 'cefr' && cefrLevel) {
+    return allWords.filter((w) => getWordCefrLevel(w) === cefrLevel);
   }
 
   if (source === 'session' && sessionId && sessionId !== 'all') {
