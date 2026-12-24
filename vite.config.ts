@@ -77,6 +77,7 @@ export default defineConfig({
     }
   },
   build: {
+    chunkSizeWarningLimit: 650,
     rollupOptions: {
       output: {
         manualChunks: {
@@ -84,7 +85,22 @@ export default defineConfig({
           'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
           'vendor-motion': ['motion'],
           'vendor-charts': ['recharts'],
-          'vendor-table': ['@tanstack/react-table', '@tanstack/react-query']
+          'vendor-table': ['@tanstack/react-table', '@tanstack/react-query'],
+          'vendor-radix': [
+            '@radix-ui/react-avatar',
+            '@radix-ui/react-dialog',
+            '@radix-ui/react-dropdown-menu',
+            '@radix-ui/react-label',
+            '@radix-ui/react-popover',
+            '@radix-ui/react-progress',
+            '@radix-ui/react-select',
+            '@radix-ui/react-separator',
+            '@radix-ui/react-slot',
+            '@radix-ui/react-switch',
+            '@radix-ui/react-tabs',
+            '@radix-ui/react-tooltip',
+            'cmdk'
+          ]
         }
       }
     }

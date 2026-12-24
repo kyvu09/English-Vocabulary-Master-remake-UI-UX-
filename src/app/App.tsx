@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AuthProvider } from '@/features/auth/AuthProvider';
+import { PwaPrompt } from '@/components/shared/PwaPrompt';
 import {
   applyThemeToDocument,
   useSettingsStore
@@ -45,6 +46,7 @@ export function App() {
         <BrowserRouter>
           <AuthProvider>
             <ThemeSync />
+            <PwaPrompt />
             <AppRouter />
             <Toaster position="top-right" richColors closeButton />
           </AuthProvider>

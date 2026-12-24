@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { sendPasswordResetEmail, updateProfile } from 'firebase/auth';
 import {
   Check,
+  Download,
   KeyRound,
   LogOut,
   Mail,
@@ -22,6 +23,7 @@ import { auth } from '@/lib/firebase/config';
 import { ensureUserProfile } from '@/lib/firebase/userService';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSettingsStore } from './settingsStore';
+import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { soundEffects } from '@/lib/audio/soundEffects';
 import { speakWord } from '@/lib/audio/speech';
 import { cn } from '@/lib/utils/cn';
@@ -38,6 +40,7 @@ import { Badge } from '@/components/ui/badge';
 export function SettingsPage() {
   const { user, rank, logout } = useAuth();
   const settings = useSettingsStore();
+  const { canInstall, isInstalled, promptInstall } = usePwaInstall();
 
   const [displayName, setDisplayName] = useState(user?.displayName || '');
   const [photoURL, setPhotoURL] = useState(user?.photoURL || '');
@@ -425,13 +428,34 @@ export function SettingsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <span className="text-muted-foreground">
-            Trạng thái mạng:{' '}
-            <strong className="text-foreground">
-              {typeof navigator !== 'undefined' && navigator.onLine ? 'Trực tuyến' : 'Ngoại tuyến'}
-            </strong>
-          </span>
-          <Badge variant="success">Firestore Offline Persistence: Đang bật</Badge>
+          <div className="space-y-1">
+            <div>
+              <span className="text-muted-foreground">Trạng thái mạng: </span>
+              <strong className="text-foreground">
+                {typeof navigator !== 'undefined' && navigator.onLine ? 'Trực tuyến' : 'Ngoại tuyến'}
+              </strong>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <Badge variant="success">Firestore Offline: Đang bật</Badge>
+              {isInstalled && <Badge variant="default">Đã cài đặt dạng App</Badge>}
+            </div>
+          </div>
+
+          {canInstall ? (
+            <Button
+              type="button"
+              onClick={async () => {
+                const ok = await promptInstall();
+                if (ok) toast.success('Đang cài đặt EV Master lên thiết bị...');
+              }}
+            >
+              <Download className="h-4 w-4" /> Cài đặt ứng dụng
+            </Button>
+          ) : !isInstalled ? (
+            <span className="text-xs text-muted-foreground">
+              Mở menu trình duyệt → &quot;Thêm vào màn hình chính&quot; để cài App
+            </span>
+          ) : null}
         </CardContent>
       </Card>
     </div>
