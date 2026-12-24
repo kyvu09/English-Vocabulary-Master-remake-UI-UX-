@@ -13,20 +13,29 @@ export function PageHeader({ title, subtitle, icon, actions, className }: PageHe
   return (
     <div
       className={cn(
-        'mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between',
+        'mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between',
         className
       )}
     >
-      <div className="min-w-0">
-        <h1 className="flex items-center gap-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-          {icon}
-          <span className="truncate">{title}</span>
-        </h1>
-        {subtitle && (
-          <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
+      <div className="min-w-0 flex items-start gap-3.5">
+        {icon && (
+          <div
+            aria-hidden="true"
+            className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-primary shadow-[0_1px_2px_rgba(15,23,42,0.04)] [&>svg]:h-5 [&>svg]:w-5"
+          >
+            {icon}
+          </div>
         )}
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-foreground leading-tight">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{subtitle}</p>
+          )}
+        </div>
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>}
     </div>
   );
 }

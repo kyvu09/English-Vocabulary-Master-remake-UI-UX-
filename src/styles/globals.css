@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Times New Roman", Times, Georgia, serif;
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-background: var(--background);
@@ -27,6 +27,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-rank-accent: var(--rank-accent);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -36,118 +37,123 @@
 
 :root {
   --radius: 0.75rem;
-  --background: #f8fafc;
+  --background: #f6f7fb;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #2563eb;
+  /* Calm, focused Learning Indigo — primary CTAs never clash or look like warning/delete */
+  --primary: #4f46e5;
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
+  --secondary-foreground: #1e293b;
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
-  --accent: #eff6ff;
-  --accent-foreground: #1d4ed8;
-  --destructive: #ef4444;
+  --accent: #eef2ff;
+  --accent-foreground: #3730a3;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #2563eb;
+  --success: #059669;
+  --warning: #d97706;
+  --border: #e5e7eb;
+  --input: #d1d5db;
+  --ring: #4f46e5;
+  --rank-accent: #4f46e5;
 }
 
 .dark {
-  --background: #090d16;
+  --background: #0b0f19;
   --foreground: #f8fafc;
   --card: #111827;
   --card-foreground: #f8fafc;
   --popover: #111827;
   --popover-foreground: #f8fafc;
-  --primary: #3b82f6;
+  --primary: #6366f1;
   --primary-foreground: #ffffff;
   --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
+  --secondary-foreground: #f1f5f9;
   --muted: #1e293b;
   --muted-foreground: #94a3b8;
-  --accent: #1e3a8a;
-  --accent-foreground: #dbeafe;
-  --destructive: #f87171;
-  --destructive-foreground: #090d16;
-  --success: #34d399;
-  --warning: #fbbf24;
+  --accent: #1e1b4b;
+  --accent-foreground: #c7d2fe;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --success: #10b981;
+  --warning: #f59e0b;
   --border: #1f2937;
-  --input: #1f2937;
-  --ring: #3b82f6;
+  --input: #334155;
+  --ring: #6366f1;
+  --rank-accent: #6366f1;
 }
 
-/* 7 Rank-aware accent themes (subtle, toggleable) */
+/* Tasteful Rank Accents — highlights badges, progress & nav indicator without turning CTA buttons harsh red */
 :root[data-rank-theme="iron"] {
-  --primary: #64748b;
-  --ring: #64748b;
+  --rank-accent: #64748b;
 }
 .dark[data-rank-theme="iron"] {
-  --primary: #94a3b8;
-  --ring: #94a3b8;
+  --rank-accent: #94a3b8;
 }
 :root[data-rank-theme="titanium"] {
-  --primary: #9333ea;
-  --ring: #9333ea;
+  --rank-accent: #9333ea;
 }
 .dark[data-rank-theme="titanium"] {
-  --primary: #c084fc;
-  --ring: #c084fc;
+  --rank-accent: #c084fc;
 }
 :root[data-rank-theme="tantalum"] {
-  --primary: #16a34a;
-  --ring: #16a34a;
+  --rank-accent: #059669;
 }
 .dark[data-rank-theme="tantalum"] {
-  --primary: #4ade80;
-  --ring: #4ade80;
+  --rank-accent: #34d399;
 }
 :root[data-rank-theme="osmium"] {
-  --primary: #2563eb;
-  --ring: #2563eb;
+  --rank-accent: #2563eb;
 }
 .dark[data-rank-theme="osmium"] {
-  --primary: #60a5fa;
-  --ring: #60a5fa;
+  --rank-accent: #60a5fa;
 }
 :root[data-rank-theme="vanadium"] {
-  --primary: #ca8a04;
-  --ring: #ca8a04;
+  --rank-accent: #ca8a04;
 }
 .dark[data-rank-theme="vanadium"] {
-  --primary: #facc15;
-  --ring: #facc15;
+  --rank-accent: #facc15;
 }
 :root[data-rank-theme="tungsten"] {
-  --primary: #ea580c;
-  --ring: #ea580c;
+  --rank-accent: #ea580c;
 }
 .dark[data-rank-theme="tungsten"] {
-  --primary: #fb923c;
-  --ring: #fb923c;
+  --rank-accent: #fb923c;
 }
 :root[data-rank-theme="chromium"] {
-  --primary: #dc2626;
-  --ring: #dc2626;
+  --rank-accent: #e11d48;
 }
 .dark[data-rank-theme="chromium"] {
-  --primary: #f87171;
-  --ring: #f87171;
+  --rank-accent: #fb7185;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
   body {
-    @apply bg-background text-foreground font-sans;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-background text-foreground font-sans leading-relaxed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

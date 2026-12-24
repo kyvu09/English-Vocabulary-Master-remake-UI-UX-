@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import {
+  Check,
   Flame,
   Monitor,
   Moon,
@@ -61,19 +62,19 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
     setRankThemeEnabled(checked);
     toast.info(
       checked
-        ? `Đã bật màu giao diện theo Rank (${rank.name})`
-        : 'Đã tắt màu theo Rank — quay về mặc định'
+        ? `Đã bật điểm nhấn theo Rank (${rank.name})`
+        : 'Đã tắt điểm nhấn theo Rank'
     );
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-card/85 px-4 sm:px-6 backdrop-blur-md">
-      {/* Left: Mobile Brand + Cmd+K Search Trigger */}
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-card/85 px-4 sm:px-6 lg:px-8 backdrop-blur-md">
+      {/* Left: Mobile Brand + Cmd+K Search */}
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <button
           type="button"
           onClick={() => navigate('/dashboard')}
-          className="flex lg:hidden h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground font-extrabold text-xs cursor-pointer"
+          className="flex lg:hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold text-xs shadow-xs cursor-pointer"
           aria-label="EV Master"
         >
           EV
@@ -82,19 +83,19 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
         <button
           type="button"
           onClick={onOpenCommand}
-          className="flex h-9.5 w-full max-w-xs items-center justify-between gap-2 rounded-xl border border-border bg-background/80 px-3 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground cursor-pointer"
+          className="flex h-10 w-full max-w-sm items-center justify-between gap-2 rounded-xl border border-border bg-background/80 px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:bg-background hover:text-foreground cursor-pointer"
         >
           <span className="flex items-center gap-2 truncate">
-            <Search className="h-4 w-4 shrink-0" />
+            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">Tìm nhanh từ vựng, trang...</span>
           </span>
-          <kbd className="hidden sm:inline-flex items-center rounded-md border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+          <kbd className="hidden sm:inline-flex items-center rounded-md border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
             Ctrl K
           </kbd>
         </button>
       </div>
 
-      {/* Right: Streak, Rank, Audio, Theme, Settings (mobile) */}
+      {/* Right: Streak, Rank, Sound, Theme */}
       <div className="flex items-center gap-1.5 sm:gap-2">
         {/* Streak Popover */}
         <Popover>
@@ -102,16 +103,16 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
             <button
               type="button"
               className={cn(
-                'inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-bold tabular-nums transition-all cursor-pointer',
+                'inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold tabular-nums transition-colors cursor-pointer',
                 streak.active
-                  ? 'shadow-2xs'
-                  : 'border-border bg-secondary/70 text-muted-foreground hover:text-foreground'
+                  ? 'bg-card'
+                  : 'border-border bg-card text-muted-foreground hover:bg-secondary/70 hover:text-foreground'
               )}
               style={
                 streak.active
                   ? {
-                      borderColor: `${streakColor}50`,
-                      backgroundColor: `${streakColor}14`,
+                      borderColor: `${streakColor}45`,
+                      backgroundColor: `${streakColor}10`,
                       color: streakColor
                     }
                   : undefined
@@ -120,34 +121,38 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
             >
               <Flame
                 className={cn('h-4 w-4', streak.active && 'fill-current')}
-                style={
-                  streak.active
-                    ? { filter: `drop-shadow(0 0 4px ${streakColor}80)` }
-                    : undefined
-                }
+                aria-hidden="true"
               />
               <span>{streak.count}</span>
             </button>
           </PopoverTrigger>
-          <PopoverContent className="w-72 space-y-3">
-            <div>
-              <div className="text-sm font-bold">
-                {streak.count > 0 ? `Chuỗi ${streak.count} ngày 🔥` : 'Chưa có chuỗi học'}
+          <PopoverContent className="w-72 space-y-3.5">
+            <div className="flex items-start gap-2.5">
+              <div
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                style={{ backgroundColor: `${streakColor}15`, color: streakColor }}
+              >
+                <Flame className="h-5 w-5" />
               </div>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {streak.active
-                  ? 'Tuyệt vời! Hôm nay bạn đã giữ được chuỗi học tập.'
-                  : streak.count > 0
-                    ? 'Hôm nay bạn chưa học. Luyện ngay để không mất chuỗi!'
-                    : 'Học một chút mỗi ngày để bắt đầu chuỗi mới.'}
-              </p>
+              <div>
+                <div className="text-sm font-semibold">
+                  {streak.count > 0 ? `Chuỗi ${streak.count} ngày liên tiếp` : 'Chưa có chuỗi học'}
+                </div>
+                <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+                  {streak.active
+                    ? 'Hôm nay bạn đã hoàn thành mục tiêu giữ chuỗi.'
+                    : streak.count > 0
+                      ? 'Luyện một bài ngắn hôm nay để không mất chuỗi.'
+                      : 'Luyện tập mỗi ngày để bắt đầu chuỗi mới.'}
+                </p>
+              </div>
             </div>
             <div className="grid grid-cols-7 gap-1.5">
               {last7Days.map((d) => (
                 <div key={d.key} className="flex flex-col items-center gap-1">
                   <span
                     className={cn(
-                      'flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold',
+                      'flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold',
                       d.done
                         ? 'bg-emerald-500 text-white'
                         : d.isToday
@@ -155,17 +160,13 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
                           : 'bg-secondary text-muted-foreground'
                     )}
                   >
-                    {d.done ? '✓' : ''}
+                    {d.done ? <Check className="h-3.5 w-3.5" /> : null}
                   </span>
-                  <span className="text-[10px] font-semibold text-muted-foreground">{d.label}</span>
+                  <span className="text-[10px] font-medium text-muted-foreground">{d.label}</span>
                 </div>
               ))}
             </div>
-            <Button
-              size="sm"
-              className="w-full"
-              onClick={() => navigate('/practice')}
-            >
+            <Button size="sm" className="w-full" onClick={() => navigate('/practice')}>
               Luyện tập ngay
             </Button>
           </PopoverContent>
@@ -176,43 +177,45 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-bold transition-all cursor-pointer"
-              style={{
-                borderColor: rankThemeEnabled ? `${rank.color}55` : undefined,
-                backgroundColor: rankThemeEnabled ? `${rank.color}14` : undefined
-              }}
-              aria-label={`Rank ${rank.name}`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold transition-colors hover:bg-secondary/70 cursor-pointer"
+              style={
+                rankThemeEnabled
+                  ? {
+                      borderColor: `${rank.color}40`,
+                      backgroundColor: `${rank.color}0d`
+                    }
+                  : undefined
+              }
+              aria-label={`Cấp bậc ${rank.name}`}
             >
-              <RankIcon icon={rank.icon} className="h-4 w-4" style={{ color: rank.color }} />
-              <span
-                className="hidden sm:inline"
-                style={{ color: rankThemeEnabled ? rank.color : undefined }}
-              >
-                {rank.name}
-              </span>
+              <RankIcon
+                icon={rank.icon}
+                className="h-4 w-4"
+                style={{ color: rank.color }}
+                aria-hidden="true"
+              />
+              <span className="hidden sm:inline text-foreground">{rank.name}</span>
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-72 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div
-                  className="flex h-9 w-9 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: `${rank.color}1a`, color: rank.color }}
-                >
-                  <RankIcon icon={rank.icon} className="h-5 w-5" />
+            <div className="flex items-center gap-3">
+              <div
+                className="flex h-10 w-10 items-center justify-center rounded-xl"
+                style={{ backgroundColor: `${rank.color}16`, color: rank.color }}
+              >
+                <RankIcon icon={rank.icon} className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-sm font-bold" style={{ color: rank.color }}>
+                  Rank {rank.name}
                 </div>
-                <div>
-                  <div className="text-sm font-extrabold" style={{ color: rank.color }}>
-                    Rank {rank.name}
-                  </div>
-                  <div className="text-xs font-mono text-muted-foreground tabular-nums">
-                    {totalPoints} điểm tuần này
-                  </div>
+                <div className="text-xs font-mono text-muted-foreground tabular-nums">
+                  {totalPoints} điểm tuần này
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-1.5 py-1">
+            <div className="flex items-center gap-1 py-1">
               {RANKS.map((r) => {
                 const isCurrent = r.slug === rank.slug;
                 return (
@@ -220,8 +223,8 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
                     key={r.slug}
                     title={`${r.name} (${r.min}đ+)`}
                     className={cn(
-                      'h-2.5 flex-1 rounded-full transition-transform',
-                      isCurrent && 'scale-y-150 ring-2 ring-offset-1 ring-offset-popover'
+                      'h-2 flex-1 rounded-full transition-all',
+                      isCurrent ? 'h-3 ring-2 ring-offset-1 ring-offset-popover' : 'opacity-45'
                     )}
                     style={{ backgroundColor: r.color }}
                   />
@@ -229,8 +232,8 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
               })}
             </div>
 
-            <div className="flex items-center justify-between rounded-xl bg-secondary/60 px-3 py-2">
-              <span className="text-xs font-semibold">Màu giao diện theo Rank</span>
+            <div className="flex items-center justify-between rounded-xl bg-secondary/60 px-3 py-2.5">
+              <span className="text-xs font-medium text-foreground">Điểm nhấn màu theo Rank</span>
               <Switch checked={rankThemeEnabled} onCheckedChange={handleToggleRankTheme} />
             </div>
 
@@ -245,7 +248,7 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
           </PopoverContent>
         </Popover>
 
-        {/* Sound FX Quick Toggle */}
+        {/* Sound FX Toggle */}
         <Button
           variant="ghost"
           size="icon"
@@ -256,10 +259,10 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
           aria-label={sfxEnabled ? 'Tắt hiệu ứng âm thanh' : 'Bật hiệu ứng âm thanh'}
           title={sfxEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt'}
         >
-          {sfxEnabled ? <Volume2 className="h-4.5 w-4.5" /> : <VolumeX className="h-4.5 w-4.5 text-muted-foreground" />}
+          {sfxEnabled ? <Volume2 className="h-[18px] w-[18px]" /> : <VolumeX className="h-[18px] w-[18px]" />}
         </Button>
 
-        {/* Theme Cycle Button */}
+        {/* Theme Cycle */}
         <Button
           variant="ghost"
           size="icon"
@@ -268,11 +271,11 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
           title="Đổi giao diện sáng / tối / hệ thống"
         >
           {theme === 'system' ? (
-            <Monitor className="h-4.5 w-4.5" />
+            <Monitor className="h-[18px] w-[18px]" />
           ) : theme === 'dark' ? (
-            <Moon className="h-4.5 w-4.5" />
+            <Moon className="h-[18px] w-[18px]" />
           ) : (
-            <Sun className="h-4.5 w-4.5" />
+            <Sun className="h-[18px] w-[18px]" />
           )}
         </Button>
 
@@ -284,7 +287,7 @@ export function Topbar({ onOpenCommand }: TopbarProps) {
           onClick={() => navigate('/settings')}
           aria-label="Cài đặt"
         >
-          <Settings className="h-4.5 w-4.5" />
+          <Settings className="h-[18px] w-[18px]" />
         </Button>
       </div>
     </header>
