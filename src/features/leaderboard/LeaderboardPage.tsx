@@ -27,7 +27,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { RankIcon } from '@/components/shared/RankIcon';
 import { NumberTicker } from '@/components/shared/NumberTicker';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
@@ -136,8 +136,7 @@ export function LeaderboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Xếp hạng cá nhân"
-        subtitle="Theo dõi cấp bậc tuần này, phân bổ điểm 6 chế độ và lộ trình thăng hạng 7 cấp"
+        title="Xếp hạng"
         icon={<Award />}
         actions={
           <Button onClick={() => navigate('/practice')}>
@@ -201,12 +200,7 @@ export function LeaderboardPage() {
             </div>
 
             <div className="flex items-center justify-between gap-3 border-t border-border pt-4 mt-4">
-              <div>
-                <div className="text-sm font-semibold">Điểm nhấn màu theo Rank</div>
-                <div className="text-xs text-muted-foreground">
-                  Hiển thị màu đặc trưng của cấp bậc trên thanh điều hướng & huy hiệu
-                </div>
-              </div>
+              <div className="text-sm font-semibold">Điểm nhấn màu theo Rank</div>
               <Switch checked={rankThemeEnabled} onCheckedChange={handleRankThemeToggle} />
             </div>
           </div>
@@ -258,11 +252,8 @@ export function LeaderboardPage() {
       <Card>
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-2">
-            <Trophy className="h-5 w-5 text-amber-500" /> Lộ trình 7 cấp bậc Rank
+            <Trophy className="h-5 w-5 text-amber-500" /> Lộ trình 7 cấp bậc
           </CardTitle>
-          <CardDescription>
-            Hệ thống gồm 7 bậc từ Iron đến Chromium. Sau mỗi chu kỳ 7 ngày, 1/3 tổng điểm sẽ được kế thừa sang tuần mới.
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-4 lg:grid-cols-7">

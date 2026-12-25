@@ -29,7 +29,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { NumberTicker } from '@/components/shared/NumberTicker';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -113,7 +113,6 @@ export function ResultsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Kết quả học tập"
-        subtitle="Theo dõi độ chính xác, lịch sử bài làm gần đây và những từ đã thuộc vững"
         icon={<BarChart3 />}
         actions={
           <Button onClick={() => navigate('/practice')}>
@@ -184,9 +183,8 @@ export function ResultsPage() {
         <Card>
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2">
-              <History className="h-5 w-5 text-primary" /> Lịch sử bài làm gần đây
+              <History className="h-5 w-5 text-primary" /> Lịch sử bài làm
             </CardTitle>
-            <CardDescription>Tối đa 25 lượt luyện tập mới nhất trên cả 6 chế độ</CardDescription>
           </CardHeader>
           <CardContent>
             {attemptsLoading ? (
@@ -311,7 +309,6 @@ export function ResultsPage() {
             <CardTitle className="flex items-center gap-2">
               <Award className="h-5 w-5 text-emerald-500" /> Từ đã thuộc vững
             </CardTitle>
-            <CardDescription>Top 20 từ có độ chính xác ≥ 80%</CardDescription>
           </CardHeader>
           <CardContent>
             {vocabLoading ? (

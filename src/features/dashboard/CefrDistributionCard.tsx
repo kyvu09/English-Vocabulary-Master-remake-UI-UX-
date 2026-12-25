@@ -3,7 +3,7 @@ import { GraduationCap, Sparkles } from 'lucide-react';
 import { useNavigate } from '@/lib/navigation';
 import { CEFR_META, CEFR_ORDERED_LEVELS, getCefrCounts } from '@/features/cefr/cefrUtils';
 import type { VocabularyWord } from '@/types/models';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
 interface CefrDistributionCardProps {
@@ -22,20 +22,14 @@ export function CefrDistributionCard({ words }: CefrDistributionCardProps) {
   return (
     <Card>
       <CardHeader className="pb-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <GraduationCap className="h-5 w-5 text-primary" aria-hidden="true" />
-              Hồ sơ vốn từ theo chuẩn CEFR (A1 → C2)
-            </CardTitle>
-            <CardDescription>
-              Đã phân loại{' '}
-              <strong className="text-foreground tabular-nums">
-                {classifiedTotal}/{words.length}
-              </strong>{' '}
-              từ · Nhấn vào từng cấp độ để lọc và ôn luyện riêng.
-            </CardDescription>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2">
+            <GraduationCap className="h-5 w-5 text-primary" aria-hidden="true" />
+            Trình độ CEFR
+            <span className="text-xs font-medium tabular-nums text-muted-foreground">
+              ({classifiedTotal}/{words.length})
+            </span>
+          </CardTitle>
           {counts.UNKNOWN > 0 && words.length > 0 && (
             <Button
               size="sm"
@@ -43,7 +37,7 @@ export function CefrDistributionCard({ words }: CefrDistributionCardProps) {
               onClick={() => navigate('/vocabulary?cefr=UNKNOWN')}
             >
               <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              Phân loại {counts.UNKNOWN} từ còn lại
+              Phân loại ({counts.UNKNOWN})
             </Button>
           )}
         </div>

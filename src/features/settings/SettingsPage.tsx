@@ -29,7 +29,7 @@ import { speakWord } from '@/lib/audio/speech';
 import { cn } from '@/lib/utils/cn';
 import type { ThemePreference } from '@/types/models';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -105,7 +105,6 @@ export function SettingsPage() {
     <div className="space-y-6 max-w-4xl">
       <PageHeader
         title="Cài đặt"
-        subtitle="Quản lý hồ sơ cá nhân, giao diện, mục tiêu SRS, âm thanh phản hồi và khóa AI"
         icon={<Settings />}
       />
 
@@ -113,9 +112,8 @@ export function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <UserIcon className="h-5 w-5 text-primary" /> Hồ sơ tài khoản
+            <UserIcon className="h-5 w-5 text-primary" /> Tài khoản
           </CardTitle>
-          <CardDescription>Thông tin hiển thị đồng bộ với Firebase Authentication</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSaveProfile} className="space-y-4">
@@ -220,13 +218,8 @@ export function SettingsPage() {
           </div>
 
           <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-secondary/35 p-4">
-            <div>
-              <div className="text-sm font-semibold">
-                Điểm nhấn màu theo cấp bậc Rank ({rank.name})
-              </div>
-              <div className="text-xs text-muted-foreground">
-                Hiển thị sắc màu cấp bậc trên huy hiệu và thanh tiến độ (giữ nút bấm luôn hài hòa)
-              </div>
+            <div className="text-sm font-semibold">
+              Điểm nhấn màu theo Rank ({rank.name})
             </div>
             <Switch
               checked={settings.rankThemeEnabled}
@@ -300,12 +293,7 @@ export function SettingsPage() {
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="flex items-center justify-between gap-4">
-            <div>
-              <div className="text-sm font-bold">Hiệu ứng âm thanh (SFX)</div>
-              <div className="text-xs text-muted-foreground">
-                Phát tiếng phản hồi khi đúng, sai, tăng combo, đếm ngược và thăng Rank
-              </div>
-            </div>
+            <div className="text-sm font-semibold">Hiệu ứng âm thanh (SFX)</div>
             <Switch checked={settings.sfxEnabled} onCheckedChange={settings.setSfxEnabled} />
           </div>
 
@@ -337,12 +325,7 @@ export function SettingsPage() {
           </div>
 
           <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
-            <div>
-              <div className="text-sm font-bold">Tự động phát âm tiếng Anh khi luyện tập</div>
-              <div className="text-xs text-muted-foreground">
-                Đọc tự động ở SRS Flashcard, Trắc nghiệm, Quiz và Ghép cặp
-              </div>
-            </div>
+            <div className="text-sm font-semibold">Tự động phát âm tiếng Anh</div>
             <Switch checked={settings.autoSpeak} onCheckedChange={settings.setAutoSpeak} />
           </div>
 
@@ -387,12 +370,8 @@ export function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-sky-500" /> AI Quiz — Gemini API Key
+            <Sparkles className="h-5 w-5 text-sky-500" /> Gemini API Key
           </CardTitle>
-          <CardDescription>
-            Khóa được lưu cục bộ trên trình duyệt của bạn (BYOK), giúp dùng AI Quiz an toàn trên
-            Firebase Hosting tĩnh.
-          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex items-center gap-2 text-xs">
@@ -426,12 +405,8 @@ export function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Smartphone className="h-5 w-5 text-primary" /> Ứng dụng & Chế độ Ngoại tuyến (PWA)
+            <Smartphone className="h-5 w-5 text-primary" /> Ứng dụng & Ngoại tuyến (PWA)
           </CardTitle>
-          <CardDescription>
-            EV Master hỗ trợ cài đặt ra màn hình chính (Android/iOS/Desktop) và lưu đệm Firestore
-            trên thiết bị bằng IndexedDB.
-          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <div className="space-y-1">

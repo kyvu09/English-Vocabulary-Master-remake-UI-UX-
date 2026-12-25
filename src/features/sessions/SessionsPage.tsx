@@ -145,7 +145,6 @@ export function SessionsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Buổi học"
-        subtitle="Tổ chức từ vựng theo chủ đề hoặc ngày học và theo dõi mức độ thành thạo"
         icon={<Layers />}
         actions={
           <Button onClick={() => setCreateOpen(true)}>
@@ -331,9 +330,6 @@ export function SessionsPage() {
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>Tạo buổi học mới</DialogTitle>
-            <DialogDescription>
-              Đặt tên theo chủ đề hoặc ngày học để dễ quản lý và ôn luyện.
-            </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreate} className="space-y-4">
             <div className="space-y-1.5">

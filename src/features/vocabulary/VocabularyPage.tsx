@@ -277,7 +277,6 @@ export function VocabularyPage() {
     <div className="space-y-6">
       <PageHeader
         title="Kho từ vựng"
-        subtitle="Quản lý kho từ cá nhân, tra cứu nghĩa & phiên âm IPA tự động và lịch ôn tập SRS"
         icon={<BookOpen />}
         actions={
           <>
@@ -445,7 +444,7 @@ export function VocabularyPage() {
               />
               <Input
                 type="search"
-                placeholder="Tìm từ tiếng Anh, nghĩa, phiên âm, buổi học..."
+                placeholder="Tìm từ, nghĩa, phiên âm..."
                 className="pl-10 rounded-xl"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

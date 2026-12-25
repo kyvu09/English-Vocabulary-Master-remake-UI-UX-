@@ -28,7 +28,7 @@ import { DailyGoalHero } from './DailyGoalHero';
 import { ActivityHeatmap } from './ActivityHeatmap';
 import { WeeklyChart } from './WeeklyChart';
 import { CefrDistributionCard } from './CefrDistributionCard';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -166,28 +166,24 @@ export function DashboardPage() {
         {[
           {
             title: 'Thêm từ mới',
-            desc: 'Tra nghĩa & IPA tự động',
             icon: Plus,
             color: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
             to: '/vocabulary?action=add'
           },
           {
             title: 'Tạo buổi học',
-            desc: 'Gom từ theo chủ đề',
             icon: Layers,
             color: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
             to: '/sessions?action=new'
           },
           {
             title: 'Luyện tập',
-            desc: '6 chế độ kể cả SRS',
             icon: Gamepad2,
             color: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
             to: '/practice'
           },
           {
             title: 'Xếp hạng',
-            desc: 'Xem cấp bậc tuần này',
             icon: Award,
             color: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
             to: '/leaderboard'
@@ -197,19 +193,16 @@ export function DashboardPage() {
             key={item.title}
             type="button"
             onClick={() => navigate(item.to)}
-            className="flex items-center gap-2.5 sm:gap-3.5 rounded-2xl border border-border bg-card p-3 sm:p-4 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 hover:border-primary/35 hover:shadow-md cursor-pointer"
+            className="flex items-center gap-2.5 sm:gap-3 rounded-2xl border border-border bg-card p-3 sm:p-3.5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 hover:border-primary/35 hover:shadow-md cursor-pointer"
           >
             <span
               aria-hidden="true"
-              className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl ${item.color}`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.color}`}
             >
-              <item.icon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+              <item.icon className="h-4.5 w-4.5" />
             </span>
-            <span className="min-w-0">
-              <span className="block text-[13px] sm:text-sm font-semibold text-foreground truncate">
-                {item.title}
-              </span>
-              <span className="block text-[11px] sm:text-xs text-muted-foreground truncate">{item.desc}</span>
+            <span className="min-w-0 text-[13px] sm:text-sm font-semibold text-foreground truncate">
+              {item.title}
             </span>
           </button>
         ))}
@@ -220,9 +213,8 @@ export function DashboardPage() {
         <Card className="border-primary/25 bg-primary/[0.02]">
           <CardHeader className="pb-3">
             <CardTitle>
-              Bắt đầu nhanh — {onboardingDone}/{onboardingSteps.length} bước
+              Bắt đầu nhanh ({onboardingDone}/{onboardingSteps.length})
             </CardTitle>
-            <CardDescription>Hoàn thành 3 bước cơ bản để mở khóa trải nghiệm tốt nhất.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2.5">
             {onboardingSteps.map((step, i) => {
@@ -385,7 +377,6 @@ export function DashboardPage() {
             <CardTitle className="flex items-center gap-2">
               <Zap className="h-4.5 w-4.5 text-rose-500" aria-hidden="true" /> Từ hay làm sai
             </CardTitle>
-            <CardDescription>Ôn lại những từ này giúp tăng độ chính xác nhanh nhất</CardDescription>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col justify-between gap-4">
             {stats.weakList.length === 0 ? (

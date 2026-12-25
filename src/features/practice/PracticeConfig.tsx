@@ -33,7 +33,7 @@ import {
   type PracticeConfigOptions,
   type PracticeSource
 } from './practiceUtils';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -219,16 +219,13 @@ export function PracticeModeSelector({
 
         {activeSourceLabel && (
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>
-              Đang chọn nguồn: <strong>{activeSourceLabel}</strong> — nhấn vào 1 trong 6 chế độ bên
-              dưới để bắt đầu.
-            </span>
+            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Nguồn: <strong>{activeSourceLabel}</strong></span>
           </div>
         )}
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {PRACTICE_MODES.map((m, idx) => {
           const Icon = MODE_ICONS[m.value];
           const disabled = allWords.length < m.minWords;
@@ -265,13 +262,12 @@ export function PracticeModeSelector({
                   </div>
                 </div>
 
-                <h2 className="mt-4 text-base font-semibold text-foreground">{m.label}</h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{m.desc}</p>
+                <h2 className="mt-3.5 text-base font-semibold text-foreground">{m.label}</h2>
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-3 text-xs font-semibold">
+              <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs font-semibold">
                 <span className="text-muted-foreground">
-                  {disabled ? `Cần tối thiểu ${m.minWords} từ` : 'Thiết lập & bắt đầu'}
+                  {disabled ? `Cần ≥ ${m.minWords} từ` : 'Bắt đầu'}
                 </span>
                 {!disabled && (
                   <ArrowRight
@@ -423,24 +419,21 @@ export function PracticeConfig({
 
       {/* Dedicated Mode Settings Card */}
       <Card>
-        <CardHeader className="border-b border-border/70 pb-5">
-          <div className="flex items-start gap-3.5">
+        <CardHeader className="border-b border-border/70 pb-4">
+          <div className="flex items-center gap-3.5">
             <div
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
               style={{ backgroundColor: `${activeMeta.color}18`, color: activeMeta.color }}
             >
-              <ModeIcon className="h-6 w-6" aria-hidden="true" />
+              <ModeIcon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <CardTitle className="text-lg">{activeMeta.label}</CardTitle>
-                {activeMeta.badge && (
-                  <Badge variant={activeMeta.value === 'srs_flashcard' ? 'purple' : 'default'}>
-                    {activeMeta.badge}
-                  </Badge>
-                )}
-              </div>
-              <CardDescription className="mt-1">{activeMeta.desc}</CardDescription>
+            <div className="min-w-0 flex-1 flex flex-wrap items-center gap-2">
+              <CardTitle className="text-lg">{activeMeta.label}</CardTitle>
+              {activeMeta.badge && (
+                <Badge variant={activeMeta.value === 'srs_flashcard' ? 'purple' : 'default'}>
+                  {activeMeta.badge}
+                </Badge>
+              )}
             </div>
           </div>
         </CardHeader>
@@ -491,7 +484,7 @@ export function PracticeConfig({
           {config.source === 'cefr' && (
             <div className="space-y-3 rounded-2xl border border-border bg-secondary/25 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Label>Chọn một hoặc nhiều cấp bậc CEFR</Label>
+                <Label>Cấp bậc CEFR</Label>
                 <div className="flex flex-wrap gap-1.5">
                   {CEFR_PRESET_GROUPS.map((grp) => {
                     const grpActive =
@@ -587,7 +580,7 @@ export function PracticeConfig({
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
                 <span className="text-xs font-medium text-muted-foreground">
-                  Thứ tự xuất hiện câu hỏi
+                  Thứ tự
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {(
@@ -771,11 +764,10 @@ export function PracticeConfig({
                 </span>
               ) : (
                 <span>
-                  Sẵn sàng luyện{' '}
-                  <strong className="text-foreground">
+                  <strong className="text-foreground tabular-nums">
                     {Math.min(config.questionCount, eligiblePool.length)}
                   </strong>{' '}
-                  / {eligiblePool.length} từ trong nguồn đã chọn.
+                  / {eligiblePool.length} từ
                 </span>
               )}
             </div>

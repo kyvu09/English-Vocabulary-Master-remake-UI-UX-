@@ -44,26 +44,13 @@ export function DailyGoalHero({
   const extraDone = Math.max(0, doneToday - safeGoal);
   const remaining = Math.max(0, safeGoal - doneToday);
 
-  let message = '';
-  if (!hasWords) {
-    message = 'Thêm những từ vựng đầu tiên để bắt đầu xây dựng vốn tiếng Anh mỗi ngày.';
-  } else if (reached) {
-    message = 'Bạn đã hoàn thành mục tiêu hôm nay — duy trì nhịp học đều đặn nhé!';
-  } else if (srsDueCount > 0) {
-    message = `Có ${srsDueCount} từ đến hạn ôn SRS. Ôn ngay trong thời điểm vàng để ghi nhớ sâu.`;
-  } else if (doneToday === 0) {
-    message = `Mục tiêu hôm nay là ${safeGoal} từ. Bắt đầu một phiên luyện tập ngắn ngay nhé.`;
-  } else {
-    message = `Chỉ còn ${remaining} từ nữa để hoàn thành mục tiêu hôm nay.`;
-  }
-
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (percent / 100) * circumference;
 
   return (
     <section
-      aria-label="Tổng quan mục tiêu học tập hôm nay"
+      aria-label="Mục tiêu hôm nay"
       className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-indigo-200/80 dark:border-indigo-500/20 bg-gradient-to-br from-white via-[#F6F8FF] to-[#ECEFFF] dark:from-[#13192C] dark:via-[#111827] dark:to-[#171C36] p-5 sm:p-7 shadow-[0_2px_16px_-6px_rgba(79,70,229,0.12)] dark:shadow-none"
     >
       {/* Subtle airy ambient accents (theme-adaptive) */}
@@ -82,25 +69,20 @@ export function DailyGoalHero({
           {reached ? (
             <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Đã hoàn thành mục tiêu hôm nay</span>
+              <span>Hoàn thành mục tiêu</span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Mục tiêu học tập hôm nay</span>
+              <span>Mục tiêu hôm nay</span>
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-foreground leading-tight">
-              {getGreeting()}, {firstName}
-            </h1>
-            <p className="max-w-xl text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
-              {message}
-            </p>
-          </div>
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-foreground leading-tight">
+            {getGreeting()}, {firstName}
+          </h1>
 
-          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 pt-0.5">
             {!hasWords ? (
               <Button
                 size="lg"
@@ -194,7 +176,7 @@ export function DailyGoalHero({
           <div className="min-w-0 flex-1 space-y-2">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Tiến độ hôm nay
+                Hôm nay
               </div>
               <div className="mt-0.5 flex items-baseline gap-1.5">
                 <span className="text-2xl font-bold tabular-nums text-foreground leading-none">
@@ -208,11 +190,11 @@ export function DailyGoalHero({
 
             {extraDone > 0 ? (
               <div className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
-                <TrendingUp className="h-3 w-3" aria-hidden="true" />+{extraDone} từ vượt mục tiêu
+                <TrendingUp className="h-3 w-3" aria-hidden="true" />+{extraDone} vượt mức
               </div>
             ) : (
               <div className="text-xs text-muted-foreground tabular-nums">
-                {remaining > 0 ? `Còn ${remaining} từ nữa` : 'Đạt đúng chỉ tiêu!'}
+                {remaining > 0 ? `Còn ${remaining} từ` : 'Đạt chỉ tiêu'}
               </div>
             )}
 

@@ -261,7 +261,6 @@ export function PracticePage() {
       <div className="space-y-6">
         <PageHeader
           title="Luyện tập"
-          subtitle="6 chế độ học tương tác kèm SRS, âm thanh phản hồi và điểm combo"
           icon={<Gamepad2 />}
         />
         <EmptyState
@@ -284,7 +283,6 @@ export function PracticePage() {
         <>
           <PageHeader
             title="Luyện tập"
-            subtitle="Chọn 1 trong 6 chế độ bên dưới để thiết lập và bắt đầu phiên học"
             icon={<Gamepad2 />}
           />
           <PracticeModeSelector

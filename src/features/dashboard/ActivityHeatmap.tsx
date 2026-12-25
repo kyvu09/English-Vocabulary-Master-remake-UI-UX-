@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { CalendarDays, Flame, Trophy } from 'lucide-react';
 import { buildActivityHeatmap, type HeatmapLevel } from './heatmapUtils';
 import { cn } from '@/lib/utils/cn';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ActivityHeatmapProps {
@@ -39,24 +39,19 @@ export function ActivityHeatmap({ dailyActivity, weeks = 26 }: ActivityHeatmapPr
     <Card>
       <CardHeader className="pb-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <CalendarDays className="h-5 w-5 text-emerald-500" />
-              Biểu đồ nhiệt học tập ({weeks} tuần)
-            </CardTitle>
-            <CardDescription>
-              Mỗi ô đại diện cho số từ bạn đã luyện trong ngày — dữ liệu đồng bộ từ lịch sử học tập.
-            </CardDescription>
-          </div>
+          <CardTitle className="flex items-center gap-2">
+            <CalendarDays className="h-5 w-5 text-emerald-500" />
+            Hoạt động {weeks} tuần
+          </CardTitle>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-3 py-1 font-semibold tabular-nums">
               <Flame className="h-3.5 w-3.5 text-emerald-500" />
-              {summary.activeDays} ngày học
+              {summary.activeDays} ngày
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-3 py-1 font-semibold tabular-nums">
               <Trophy className="h-3.5 w-3.5 text-amber-500" />
-              Kỷ lục: {summary.bestDayCount} từ/ngày
+              Max {summary.bestDayCount} từ
             </span>
           </div>
         </div>

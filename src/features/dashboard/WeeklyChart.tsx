@@ -13,7 +13,7 @@ import {
 } from 'recharts';
 import { BarChart3 } from 'lucide-react';
 import { getDayKey } from '@/lib/utils/date';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
 const WEEKDAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -46,14 +46,13 @@ export function WeeklyChart({ dailyActivity, dailyGoal }: WeeklyChartProps) {
 
   return (
     <Card className="flex flex-col">
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-3 flex flex-row items-center justify-between gap-2">
         <CardTitle className="flex items-center gap-2">
           <BarChart3 className="h-5 w-5 text-primary" /> 7 ngày gần nhất
         </CardTitle>
-        <CardDescription>
-          Tổng cộng <strong className="text-foreground tabular-nums">{total7Days}</strong> từ · Mục
-          tiêu <strong className="text-foreground tabular-nums">{dailyGoal}</strong> từ/ngày
-        </CardDescription>
+        <span className="text-xs font-medium tabular-nums text-muted-foreground">
+          {total7Days} từ · {dailyGoal}/ngày
+        </span>
       </CardHeader>
 
       <CardContent className="flex-1 flex flex-col justify-center">
